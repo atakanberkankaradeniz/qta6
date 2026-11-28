@@ -20,6 +20,8 @@ jobs:
           pip install -e ".[dev]"
       - name: Environment diagnostics
         run: python -m qta6.cli doctor
+      - name: Generated data contract (JSON Schema + TypeScript types) is up to date
+        run: python scripts/generate_ts_types.py --check
       - name: Scientific unit, physics, gameplay and integration tests
         run: pytest -o addopts="" -q -p no:warnings
       - name: Smoke benchmark (all three pillars, distance 3)

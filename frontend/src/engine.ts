@@ -2,7 +2,10 @@
 // they come from the precomputed campaign data (produced by the Python engine). The only arithmetic is
 // set algebra for manual decoding, which is verified against Python-generated conformance vectors.
 
-export type Json = any; // campaign data is schema-validated on the Python side
+// The campaign itself is typed (src/generated/campaign.ts, generated from the Python models) and validated against the generated schema
+// when it loads (src/validate.ts). `Json` remains only as the escape hatch for per-kind presentation data inside the mission workspaces,
+// whose shape that validation has already guaranteed.
+export type Json = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 export const SAVE_SCHEMA = "qta6.save/2";
 export const LEGACY_SAVE_SCHEMAS = ["qta6.save/1"]; // migrated on load: v2 only adds the failure counter

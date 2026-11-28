@@ -14,9 +14,18 @@ SCHEMA_PATH = ROOT / "schemas" / "campaign.schema.json"
 DEFAULT_OUT = ROOT / "frontend" / "public" / "data" / "campaign.json"
 
 
-def validate(data: dict) -> None:
+def validate(data: dict, variants: dict | None = None) -> None:
+    """Hand-written schema, then the typed contract (qta6.export.models; the browser checks the same generated schema), then cross-references.
+    Every variant is validated as the mission it produces."""
+    from .models import validate_campaign
     schema = json.loads(SCHEMA_PATH.read_text())
     jsonschema.validate(data, schema)
+    validate_campaign(data)
+    by_id = {m["id"]: m for m in data["missions"]}
+    for payload in (variants or {}).values():
+        for mid, vs in payload.items():
+            for v in vs:
+                validate_campaign(dict(data, missions=[apply_variant(by_id[mid], v)]))
     ids = [m["id"] for m in data["missions"]]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate mission ids")
@@ -30,7 +39,7 @@ def export_campaign(profile: str, out: Path | None = None, only: list[str] | Non
     data = build_campaign(profile, only=only, progress=progress)
     variants = data.pop("_variants", {})
     if not only:
-        validate(data)
+        validate(data, variants)
     path = out or DEFAULT_OUT
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, separators=(",", ":"), default=float))

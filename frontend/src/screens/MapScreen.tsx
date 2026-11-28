@@ -25,7 +25,7 @@ export function MapScreen() {
 
 function CampaignMap() {
   const { open: openOverlay } = useUi();
-  const { data, progress, selectMission, go, isUnlocked, notice } = useGame();
+  const { data, progress, selectMission, go, isUnlocked, notice, dataIssues } = useGame();
   const { sfx } = useSettings();
   const missions: Json[] = data?.missions ?? [];
   const districts: Json[] = data?.districts ?? [];
@@ -52,6 +52,7 @@ function CampaignMap() {
       <div className="row spread">
         <div className="row"><button onClick={() => go("main_menu")}>← Menu</button><h2 style={{ margin: 0 }}>Quantum City</h2>
           <button className="small" onClick={() => openOverlay("crisis")} title="Several rounds, three districts, one shared and drifting budget">Crisis mode</button></div>
+        {dataIssues.length > 0 && <p className="warn small" role="status">{dataIssues.length} mission{dataIssues.length > 1 ? "s are" : " is"} unavailable because {dataIssues.length > 1 ? "their" : "its"} data failed validation: {dataIssues.map((d) => `${d.id} (${d.errors[0]})`).join("; ")}.</p>}
         <span className="chip"><Icon name="star" /> {total} / {missions.length} missions</span>
       </div>
       {notice && <p className="notice" role="alert">{notice}</p>}

@@ -48,3 +48,25 @@ player action ──▶ validated configuration ──▶ (precomputed) engine r
 ## Provenance
 
 Every exported mission records `provenance.kind = "precomputed"`, the result kinds (exact numerical / Monte Carlo), build profile, and the file header records the source revision and software versions. Live API results carry a full `Provenance` record (experiment id = hash of configuration + seed, runtime, software).
+
+## Data contract and responsibilities (release 1.0)
+
+The exported campaign has a typed contract. `src/qta6/export/models.py` (pydantic) is the single source:
+
+| Layer | Where | Responsibility |
+|---|---|---|
+| Science | `src/qta6/scenarios/build.py` builders, `scenarios/extension_missions.py`, `scenarios/crisis.py` | run the engine for every allowed action; return `ui`, `outcomes`, `reference` |
+| Mission conditions and grading | conditions inside each builder (`cond(id, text, met, value)`), `src/qta6/game/grading.py`, `build_entry` | success gate, goals met, efficiency among passing plans, score, failure verdict and resource use |
+| Presentation | mission definitions (`game/missions.py`), `ui` blocks, `frontend/src/content/narrative.ts` | texts, labels and layout data the browser renders |
+| Contract | `export/models.py` → `scripts/generate_ts_types.py` → `schemas/campaign.models.schema.json`, `frontend/src/generated/campaign.{schema.json,ts}` | `ui` models forbid unknown keys; outcome models require every field the browser reads; missions are a union discriminated by `kind` |
+| Validation | `export/campaign.validate` (build time, including every variant) and `frontend/src/validate.ts` (load time) | a missing or misspelt field is caught with its path; in the browser an invalid mission is withheld with the reason (and so are missions that depend on it) instead of breaking a screen |
+
+`python scripts/generate_ts_types.py --check` fails when the generated files are out of date (CI runs it; `tests/unit/test_data_contract.py` too).
+
+### Adding a mission
+
+1. Define it in `game/missions.py` (`_m(...)`): district, texts, resources, success conditions, unlock requirements and a `config`.
+2. Use an existing `kind`, or add a builder to `BUILDERS` (or a `choice` experiment to `extension_missions.CHOICE_BUILDERS`) that returns `ui, outcomes, reference`; give every outcome `conditions`, `units` and a `score_breakdown` and `build_entry` grades it.
+3. If the kind is new, add its `ui` and outcome models to `export/models.py` and its workspace to `frontend/src/screens/MissionScreen.tsx`; run `python scripts/generate_ts_types.py`.
+4. Add a narrative entry (`content/narrative.ts`), an e2e driver if the kind is new (`frontend/e2e/drivers.cjs`), and optional verified variants (`scenarios/variants.py`: candidates plus a lesson check).
+5. `python -m qta6.cli export --profile standard`, then `pytest` and `npm test`: the solvability audit plays the new mission through the state machine.

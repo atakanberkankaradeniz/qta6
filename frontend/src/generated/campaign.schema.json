@@ -1,0 +1,4927 @@
+{
+ "$defs": {
+  "ChoiceMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "choice",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/ChoiceOutcome"
+       },
+       {
+        "$ref": "#/$defs/Infeasible"
+       }
+      ]
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/ChoiceUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "ChoiceMission",
+   "type": "object"
+  },
+  "ChoiceOption": {
+   "additionalProperties": false,
+   "properties": {
+    "label": {
+     "title": "Label",
+     "type": "string"
+    },
+    "value": {
+     "title": "Value",
+     "type": "string"
+    }
+   },
+   "required": [
+    "value",
+    "label"
+   ],
+   "title": "ChoiceOption",
+   "type": "object"
+  },
+  "ChoiceOutcome": {
+   "additionalProperties": true,
+   "properties": {
+    "choice": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Choice",
+     "type": "object"
+    },
+    "conditions": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "efficiency": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Efficiency"
+    },
+    "explanation": {
+     "$ref": "#/$defs/Explanation"
+    },
+    "goals": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Goals"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "key": {
+     "title": "Key",
+     "type": "string"
+    },
+    "metrics": {
+     "items": {
+      "$ref": "#/$defs/Metric"
+     },
+     "title": "Metrics",
+     "type": "array"
+    },
+    "quality": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quality"
+    },
+    "resource_use": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ResourceUse"
+     },
+     "title": "Resource Use",
+     "type": "array"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Score"
+    },
+    "score_breakdown": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Breakdown"
+    },
+    "success": {
+     "title": "Success",
+     "type": "boolean"
+    },
+    "units": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": {},
+     "title": "Units",
+     "type": "object"
+    }
+   },
+   "required": [
+    "success",
+    "score",
+    "conditions",
+    "explanation",
+    "key",
+    "choice",
+    "metrics"
+   ],
+   "title": "ChoiceOutcome",
+   "type": "object"
+  },
+  "ChoiceUi": {
+   "additionalProperties": false,
+   "properties": {
+    "ambiguity": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Ambiguity"
+    },
+    "chart": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Chart"
+    },
+    "dim_labels": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Dim Labels",
+     "type": "object"
+    },
+    "dims": {
+     "additionalProperties": {
+      "items": {
+       "$ref": "#/$defs/ChoiceOption"
+      },
+      "type": "array"
+     },
+     "title": "Dims",
+     "type": "object"
+    },
+    "lattice": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Lattice"
+    },
+    "model_limits": {
+     "title": "Model Limits",
+     "type": "string"
+    },
+    "question": {
+     "title": "Question",
+     "type": "string"
+    },
+    "table": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Table"
+    }
+   },
+   "required": [
+    "question",
+    "dims",
+    "dim_labels",
+    "model_limits"
+   ],
+   "title": "ChoiceUi",
+   "type": "object"
+  },
+  "Condition": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "met": {
+     "title": "Met",
+     "type": "boolean"
+    },
+    "text": {
+     "title": "Text",
+     "type": "string"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Value"
+    }
+   },
+   "required": [
+    "id",
+    "text",
+    "met"
+   ],
+   "title": "Condition",
+   "type": "object"
+  },
+  "DecodingMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "decoding",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": true,
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/DecodingUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "DecodingMission",
+   "type": "object"
+  },
+  "DecodingUi": {
+   "additionalProperties": false,
+   "properties": {
+    "d": {
+     "title": "D",
+     "type": "integer"
+    },
+    "geometry": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Geometry"
+    },
+    "graph": {
+     "title": "Graph",
+     "type": "string"
+    },
+    "instances": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "title": "Instances",
+     "type": "array"
+    },
+    "mode": {
+     "enum": [
+      "reproduce",
+      "decode"
+     ],
+     "title": "Mode",
+     "type": "string"
+    },
+    "model": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Model",
+     "type": "object"
+    },
+    "p": {
+     "title": "P",
+     "type": "number"
+    },
+    "rounds": {
+     "title": "Rounds",
+     "type": "integer"
+    },
+    "x_checks": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/XCheck"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "X Checks"
+    }
+   },
+   "required": [
+    "instances",
+    "graph",
+    "mode",
+    "d",
+    "p",
+    "rounds",
+    "model"
+   ],
+   "title": "DecodingUi",
+   "type": "object"
+  },
+  "DetectionMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "detection",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/DetectionOutcome"
+       },
+       {
+        "$ref": "#/$defs/Infeasible"
+       }
+      ]
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/DetectionUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "DetectionMission",
+   "type": "object"
+  },
+  "DetectionOutcome": {
+   "additionalProperties": true,
+   "properties": {
+    "acceptance": {
+     "title": "Acceptance",
+     "type": "number"
+    },
+    "ancilla_qubits": {
+     "title": "Ancilla Qubits",
+     "type": "integer"
+    },
+    "ancillas": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Ancillas",
+     "type": "array"
+    },
+    "baseline_fidelity": {
+     "title": "Baseline Fidelity",
+     "type": "number"
+    },
+    "conditions": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "dominated_by": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Dominated By",
+     "type": "array"
+    },
+    "efficiency": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Efficiency"
+    },
+    "explanation": {
+     "$ref": "#/$defs/Explanation"
+    },
+    "extra_two_qubit_gates": {
+     "title": "Extra Two Qubit Gates",
+     "type": "integer"
+    },
+    "feasible": {
+     "const": true,
+     "title": "Feasible",
+     "type": "boolean"
+    },
+    "gates": {
+     "items": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "title": "Gates",
+     "type": "array"
+    },
+    "goals": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Goals"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "key": {
+     "title": "Key",
+     "type": "string"
+    },
+    "mask": {
+     "title": "Mask",
+     "type": "integer"
+    },
+    "mode": {
+     "title": "Mode",
+     "type": "string"
+    },
+    "n_data": {
+     "title": "N Data",
+     "type": "integer"
+    },
+    "on_pareto_front": {
+     "title": "On Pareto Front",
+     "type": "boolean"
+    },
+    "postselected_fidelity": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Postselected Fidelity"
+    },
+    "quality": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quality"
+    },
+    "resource_use": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ResourceUse"
+     },
+     "title": "Resource Use",
+     "type": "array"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Score"
+    },
+    "score_breakdown": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Breakdown"
+    },
+    "stabilizers": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Stabilizers"
+    },
+    "success": {
+     "title": "Success",
+     "type": "boolean"
+    },
+    "targets": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Targets",
+     "type": "array"
+    },
+    "units": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": {},
+     "title": "Units",
+     "type": "object"
+    },
+    "unprotected_fidelity": {
+     "title": "Unprotected Fidelity",
+     "type": "number"
+    },
+    "validity": {
+     "additionalProperties": true,
+     "title": "Validity",
+     "type": "object"
+    }
+   },
+   "required": [
+    "success",
+    "score",
+    "conditions",
+    "explanation",
+    "key",
+    "feasible",
+    "mask",
+    "mode",
+    "targets",
+    "gates",
+    "n_data",
+    "ancillas",
+    "stabilizers",
+    "ancilla_qubits",
+    "extra_two_qubit_gates",
+    "postselected_fidelity",
+    "acceptance",
+    "unprotected_fidelity",
+    "baseline_fidelity",
+    "validity",
+    "on_pareto_front",
+    "dominated_by"
+   ],
+   "title": "DetectionOutcome",
+   "type": "object"
+  },
+  "DetectionUi": {
+   "additionalProperties": false,
+   "properties": {
+    "budget": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "title": "Budget",
+     "type": "object"
+    },
+    "min_acceptance": {
+     "title": "Min Acceptance",
+     "type": "number"
+    },
+    "modes": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Modes",
+     "type": "array"
+    },
+    "n": {
+     "title": "N",
+     "type": "integer"
+    },
+    "payload_gates": {
+     "items": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "title": "Payload Gates",
+     "type": "array"
+    },
+    "profile": {
+     "title": "Profile",
+     "type": "string"
+    },
+    "t_count": {
+     "title": "T Count",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "n",
+    "payload_gates",
+    "modes",
+    "budget",
+    "t_count",
+    "min_acceptance",
+    "profile"
+   ],
+   "title": "DetectionUi",
+   "type": "object"
+  },
+  "DiagnosisMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "diagnosis",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": true,
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/DiagnosisUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "DiagnosisMission",
+   "type": "object"
+  },
+  "DiagnosisUi": {
+   "additionalProperties": false,
+   "properties": {
+    "ancillas": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Ancillas",
+     "type": "array"
+    },
+    "candidates": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "title": "Candidates",
+     "type": "array"
+    },
+    "circuit_gates": {
+     "items": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "title": "Circuit Gates",
+     "type": "array"
+    },
+    "n_data": {
+     "title": "N Data",
+     "type": "integer"
+    },
+    "observed_syndrome": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Observed Syndrome",
+     "type": "array"
+    }
+   },
+   "required": [
+    "circuit_gates",
+    "n_data",
+    "ancillas",
+    "observed_syndrome",
+    "candidates"
+   ],
+   "title": "DiagnosisUi",
+   "type": "object"
+  },
+  "DistanceMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "distance",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/DistanceOutcome"
+       },
+       {
+        "$ref": "#/$defs/Infeasible"
+       }
+      ]
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/DistanceUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "DistanceMission",
+   "type": "object"
+  },
+  "DistanceOutcome": {
+   "additionalProperties": true,
+   "properties": {
+    "conditions": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "d": {
+     "title": "D",
+     "type": "integer"
+    },
+    "efficiency": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Efficiency"
+    },
+    "explanation": {
+     "$ref": "#/$defs/Explanation"
+    },
+    "failures": {
+     "title": "Failures",
+     "type": "integer"
+    },
+    "goals": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Goals"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "p": {
+     "title": "P",
+     "type": "number"
+    },
+    "p_logical": {
+     "title": "P Logical",
+     "type": "number"
+    },
+    "physical_qubits": {
+     "title": "Physical Qubits",
+     "type": "integer"
+    },
+    "quality": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quality"
+    },
+    "qubit_rounds": {
+     "title": "Qubit Rounds",
+     "type": "integer"
+    },
+    "resource_use": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ResourceUse"
+     },
+     "title": "Resource Use",
+     "type": "array"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Score"
+    },
+    "score_breakdown": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Breakdown"
+    },
+    "success": {
+     "title": "Success",
+     "type": "boolean"
+    },
+    "trials": {
+     "title": "Trials",
+     "type": "integer"
+    },
+    "units": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": {},
+     "title": "Units",
+     "type": "object"
+    },
+    "wilson95": {
+     "items": {
+      "type": "number"
+     },
+     "title": "Wilson95",
+     "type": "array"
+    }
+   },
+   "required": [
+    "success",
+    "score",
+    "conditions",
+    "explanation",
+    "d",
+    "p",
+    "p_logical",
+    "wilson95",
+    "trials",
+    "failures",
+    "physical_qubits",
+    "qubit_rounds"
+   ],
+   "title": "DistanceOutcome",
+   "type": "object"
+  },
+  "DistanceUi": {
+   "additionalProperties": false,
+   "properties": {
+    "distances": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Distances",
+     "type": "array"
+    },
+    "model": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Model",
+     "type": "object"
+    },
+    "p": {
+     "title": "P",
+     "type": "number"
+    },
+    "qubit_budget": {
+     "title": "Qubit Budget",
+     "type": "integer"
+    },
+    "rounds_rule": {
+     "title": "Rounds Rule",
+     "type": "string"
+    },
+    "shots": {
+     "title": "Shots",
+     "type": "integer"
+    },
+    "target_pl": {
+     "title": "Target Pl",
+     "type": "number"
+    }
+   },
+   "required": [
+    "distances",
+    "p",
+    "qubit_budget",
+    "target_pl",
+    "shots",
+    "model",
+    "rounds_rule"
+   ],
+   "title": "DistanceUi",
+   "type": "object"
+  },
+  "District": {
+   "additionalProperties": false,
+   "properties": {
+    "blurb": {
+     "title": "Blurb",
+     "type": "string"
+    },
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "name": {
+     "title": "Name",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "name",
+    "order",
+    "pillar",
+    "blurb"
+   ],
+   "title": "District",
+   "type": "object"
+  },
+  "DriftMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "drift",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/DriftOutcome"
+       },
+       {
+        "$ref": "#/$defs/Infeasible"
+       }
+      ]
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/DriftUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "DriftMission",
+   "type": "object"
+  },
+  "DriftOutcome": {
+   "additionalProperties": true,
+   "properties": {
+    "bought_calibration": {
+     "title": "Bought Calibration",
+     "type": "boolean"
+    },
+    "conditions": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "efficiency": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Efficiency"
+    },
+    "estimated_summary": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Estimated Summary",
+     "type": "object"
+    },
+    "explanation": {
+     "$ref": "#/$defs/Explanation"
+    },
+    "goals": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Goals"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "key": {
+     "title": "Key",
+     "type": "string"
+    },
+    "quality": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quality"
+    },
+    "regret_ratio": {
+     "title": "Regret Ratio",
+     "type": "number"
+    },
+    "resource_use": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ResourceUse"
+     },
+     "title": "Resource Use",
+     "type": "array"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Score"
+    },
+    "score_breakdown": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Breakdown"
+    },
+    "success": {
+     "title": "Success",
+     "type": "boolean"
+    },
+    "true_summary": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "True Summary",
+     "type": "object"
+    },
+    "units": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": {},
+     "title": "Units",
+     "type": "object"
+    }
+   },
+   "required": [
+    "success",
+    "score",
+    "conditions",
+    "explanation",
+    "key",
+    "bought_calibration",
+    "regret_ratio",
+    "true_summary",
+    "estimated_summary"
+   ],
+   "title": "DriftOutcome",
+   "type": "object"
+  },
+  "DriftUi": {
+   "additionalProperties": false,
+   "properties": {
+    "calibration_cost_shots": {
+     "title": "Calibration Cost Shots",
+     "type": "integer"
+    },
+    "drift_factor": {
+     "title": "Drift Factor",
+     "type": "number"
+    },
+    "estimated_best": {
+     "title": "Estimated Best",
+     "type": "string"
+    },
+    "strategies": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "title": "Strategies",
+     "type": "array"
+    },
+    "total_shots": {
+     "title": "Total Shots",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "strategies",
+    "calibration_cost_shots",
+    "total_shots",
+    "drift_factor",
+    "estimated_best"
+   ],
+   "title": "DriftUi",
+   "type": "object"
+  },
+  "ExperimentMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "experiment",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/ExperimentOutcome"
+       },
+       {
+        "$ref": "#/$defs/Infeasible"
+       }
+      ]
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/ExperimentUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "ExperimentMission",
+   "type": "object"
+  },
+  "ExperimentOutcome": {
+   "additionalProperties": true,
+   "properties": {
+    "basis": {
+     "title": "Basis",
+     "type": "string"
+    },
+    "conditions": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "counts": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "title": "Counts",
+     "type": "object"
+    },
+    "efficiency": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Efficiency"
+    },
+    "estimate": {
+     "additionalProperties": true,
+     "title": "Estimate",
+     "type": "object"
+    },
+    "explanation": {
+     "$ref": "#/$defs/Explanation"
+    },
+    "goals": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Goals"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "quality": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quality"
+    },
+    "resource_use": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ResourceUse"
+     },
+     "title": "Resource Use",
+     "type": "array"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Score"
+    },
+    "score_breakdown": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Breakdown"
+    },
+    "shots": {
+     "title": "Shots",
+     "type": "integer"
+    },
+    "success": {
+     "title": "Success",
+     "type": "boolean"
+    },
+    "summary": {
+     "title": "Summary",
+     "type": "string"
+    },
+    "units": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": {},
+     "title": "Units",
+     "type": "object"
+    }
+   },
+   "required": [
+    "success",
+    "score",
+    "conditions",
+    "explanation",
+    "basis",
+    "shots",
+    "counts",
+    "estimate",
+    "summary"
+   ],
+   "title": "ExperimentOutcome",
+   "type": "object"
+  },
+  "ExperimentUi": {
+   "additionalProperties": false,
+   "properties": {
+    "bases": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Bases",
+     "type": "array"
+    },
+    "mode": {
+     "title": "Mode",
+     "type": "string"
+    },
+    "runs": {
+     "title": "Runs",
+     "type": "integer"
+    },
+    "shot_cap": {
+     "title": "Shot Cap",
+     "type": "integer"
+    },
+    "shots": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Shots",
+     "type": "array"
+    }
+   },
+   "required": [
+    "bases",
+    "shots",
+    "runs",
+    "mode",
+    "shot_cap"
+   ],
+   "title": "ExperimentUi",
+   "type": "object"
+  },
+  "Explanation": {
+   "additionalProperties": false,
+   "properties": {
+    "math": {
+     "default": "",
+     "title": "Math",
+     "type": "string"
+    },
+    "plain": {
+     "default": "",
+     "title": "Plain",
+     "type": "string"
+    },
+    "refs": {
+     "default": [],
+     "items": {
+      "type": "string"
+     },
+     "title": "Refs",
+     "type": "array"
+    },
+    "scientific": {
+     "default": "",
+     "title": "Scientific",
+     "type": "string"
+    },
+    "verdict": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Verdict"
+    }
+   },
+   "title": "Explanation",
+   "type": "object"
+  },
+  "GlossaryEntry": {
+   "additionalProperties": true,
+   "properties": {
+    "def": {
+     "title": "Def",
+     "type": "string"
+    },
+    "level": {
+     "title": "Level",
+     "type": "string"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "term": {
+     "title": "Term",
+     "type": "string"
+    },
+    "tex": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Tex"
+    }
+   },
+   "required": [
+    "term",
+    "pillar",
+    "level",
+    "def"
+   ],
+   "title": "GlossaryEntry",
+   "type": "object"
+  },
+  "Goals": {
+   "additionalProperties": false,
+   "properties": {
+    "met": {
+     "title": "Met",
+     "type": "integer"
+    },
+    "total": {
+     "title": "Total",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "met",
+    "total"
+   ],
+   "title": "Goals",
+   "type": "object"
+  },
+  "Infeasible": {
+   "additionalProperties": false,
+   "description": "An action that cannot be built (e.g. more checks than the circuit allows).",
+   "properties": {
+    "choice": {
+     "anyOf": [
+      {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Choice"
+    },
+    "conditions": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/Condition"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Conditions"
+    },
+    "feasible": {
+     "const": false,
+     "title": "Feasible",
+     "type": "boolean"
+    },
+    "key": {
+     "title": "Key",
+     "type": "string"
+    },
+    "mask": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Mask"
+    },
+    "mode": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Mode"
+    },
+    "reason": {
+     "default": "",
+     "title": "Reason",
+     "type": "string"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "score": {
+     "default": null,
+     "title": "Score",
+     "type": "null"
+    },
+    "success": {
+     "anyOf": [
+      {
+       "const": false,
+       "type": "boolean"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Success"
+    },
+    "targets": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "integer"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Targets"
+    }
+   },
+   "required": [
+    "key",
+    "feasible"
+   ],
+   "title": "Infeasible",
+   "type": "object"
+  },
+  "IntegratedMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "integrated",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "$ref": "#/$defs/PlanOutcome"
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/PlanUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "IntegratedMission",
+   "type": "object"
+  },
+  "JointMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "joint",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "$ref": "#/$defs/PlanOutcome"
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/PlanUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "JointMission",
+   "type": "object"
+  },
+  "Metric": {
+   "additionalProperties": false,
+   "properties": {
+    "fmt": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Fmt"
+    },
+    "label": {
+     "title": "Label",
+     "type": "string"
+    },
+    "value": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "integer"
+      },
+      {
+       "items": {
+        "type": "number"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Value"
+    }
+   },
+   "required": [
+    "label",
+    "value"
+   ],
+   "title": "Metric",
+   "type": "object"
+  },
+  "MitigationMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "mitigation",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/MitigationOutcome"
+       },
+       {
+        "$ref": "#/$defs/Infeasible"
+       }
+      ]
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/MitigationUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "MitigationMission",
+   "type": "object"
+  },
+  "MitigationOutcome": {
+   "additionalProperties": true,
+   "properties": {
+    "choice": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Choice",
+     "type": "object"
+    },
+    "conditions": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "efficiency": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Efficiency"
+    },
+    "explanation": {
+     "$ref": "#/$defs/Explanation"
+    },
+    "feasible": {
+     "const": true,
+     "title": "Feasible",
+     "type": "boolean"
+    },
+    "goals": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Goals"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "key": {
+     "title": "Key",
+     "type": "string"
+    },
+    "mse_ratio": {
+     "title": "Mse Ratio",
+     "type": "number"
+    },
+    "quality": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quality"
+    },
+    "resource_use": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ResourceUse"
+     },
+     "title": "Resource Use",
+     "type": "array"
+    },
+    "resources": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Resources",
+     "type": "object"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "scales": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Scales",
+     "type": "array"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Score"
+    },
+    "score_breakdown": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Breakdown"
+    },
+    "success": {
+     "title": "Success",
+     "type": "boolean"
+    },
+    "summary": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Summary",
+     "type": "object"
+    },
+    "units": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": {},
+     "title": "Units",
+     "type": "object"
+    }
+   },
+   "required": [
+    "success",
+    "score",
+    "conditions",
+    "explanation",
+    "key",
+    "feasible",
+    "choice",
+    "summary",
+    "resources",
+    "mse_ratio",
+    "scales"
+   ],
+   "title": "MitigationOutcome",
+   "type": "object"
+  },
+  "MitigationUi": {
+   "additionalProperties": false,
+   "properties": {
+    "curve": {
+     "additionalProperties": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object"
+     },
+     "title": "Curve",
+     "type": "object"
+    },
+    "dim_labels": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Dim Labels",
+     "type": "object"
+    },
+    "dims": {
+     "additionalProperties": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "title": "Dims",
+     "type": "object"
+    },
+    "ideal": {
+     "title": "Ideal",
+     "type": "number"
+    },
+    "profile": {
+     "title": "Profile",
+     "type": "string"
+    },
+    "readout_profile": {
+     "additionalProperties": true,
+     "title": "Readout Profile",
+     "type": "object"
+    },
+    "task": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "title": "Task",
+     "type": "object"
+    },
+    "total_shots": {
+     "title": "Total Shots",
+     "type": "integer"
+    },
+    "unmitigated": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Unmitigated",
+     "type": "object"
+    }
+   },
+   "required": [
+    "dims",
+    "total_shots",
+    "dim_labels",
+    "ideal",
+    "curve",
+    "unmitigated",
+    "profile",
+    "readout_profile",
+    "task"
+   ],
+   "title": "MitigationUi",
+   "type": "object"
+  },
+  "OptimizationMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "optimization",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/OptimizationOutcome"
+       },
+       {
+        "$ref": "#/$defs/Infeasible"
+       }
+      ]
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/OptimizationUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "OptimizationMission",
+   "type": "object"
+  },
+  "OptimizationOutcome": {
+   "additionalProperties": true,
+   "properties": {
+    "acceptance": {
+     "title": "Acceptance",
+     "type": "number"
+    },
+    "ancilla_qubits": {
+     "title": "Ancilla Qubits",
+     "type": "integer"
+    },
+    "ancillas": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Ancillas",
+     "type": "array"
+    },
+    "baseline_fidelity": {
+     "title": "Baseline Fidelity",
+     "type": "number"
+    },
+    "conditions": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "dominated_by": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Dominated By",
+     "type": "array"
+    },
+    "efficiency": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Efficiency"
+    },
+    "explanation": {
+     "$ref": "#/$defs/Explanation"
+    },
+    "extra_two_qubit_gates": {
+     "title": "Extra Two Qubit Gates",
+     "type": "integer"
+    },
+    "feasible": {
+     "const": true,
+     "title": "Feasible",
+     "type": "boolean"
+    },
+    "gates": {
+     "items": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "title": "Gates",
+     "type": "array"
+    },
+    "goals": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Goals"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "key": {
+     "title": "Key",
+     "type": "string"
+    },
+    "mask": {
+     "title": "Mask",
+     "type": "integer"
+    },
+    "mode": {
+     "title": "Mode",
+     "type": "string"
+    },
+    "n_data": {
+     "title": "N Data",
+     "type": "integer"
+    },
+    "on_pareto_front": {
+     "title": "On Pareto Front",
+     "type": "boolean"
+    },
+    "postselected_fidelity": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Postselected Fidelity"
+    },
+    "quality": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quality"
+    },
+    "regret": {
+     "title": "Regret",
+     "type": "number"
+    },
+    "resource_use": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ResourceUse"
+     },
+     "title": "Resource Use",
+     "type": "array"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Score"
+    },
+    "score_breakdown": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Breakdown"
+    },
+    "stabilizers": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Stabilizers"
+    },
+    "success": {
+     "title": "Success",
+     "type": "boolean"
+    },
+    "targets": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Targets",
+     "type": "array"
+    },
+    "units": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": {},
+     "title": "Units",
+     "type": "object"
+    },
+    "unprotected_fidelity": {
+     "title": "Unprotected Fidelity",
+     "type": "number"
+    },
+    "validity": {
+     "additionalProperties": true,
+     "title": "Validity",
+     "type": "object"
+    }
+   },
+   "required": [
+    "success",
+    "score",
+    "conditions",
+    "explanation",
+    "key",
+    "feasible",
+    "mask",
+    "mode",
+    "targets",
+    "gates",
+    "n_data",
+    "ancillas",
+    "stabilizers",
+    "ancilla_qubits",
+    "extra_two_qubit_gates",
+    "postselected_fidelity",
+    "acceptance",
+    "unprotected_fidelity",
+    "baseline_fidelity",
+    "validity",
+    "on_pareto_front",
+    "dominated_by",
+    "regret"
+   ],
+   "title": "OptimizationOutcome",
+   "type": "object"
+  },
+  "OptimizationUi": {
+   "additionalProperties": false,
+   "properties": {
+    "budget": {
+     "additionalProperties": {
+      "type": "integer"
+     },
+     "title": "Budget",
+     "type": "object"
+    },
+    "min_acceptance": {
+     "title": "Min Acceptance",
+     "type": "number"
+    },
+    "modes": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Modes",
+     "type": "array"
+    },
+    "n": {
+     "title": "N",
+     "type": "integer"
+    },
+    "objectives": {
+     "items": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object"
+     },
+     "title": "Objectives",
+     "type": "array"
+    },
+    "payload_gates": {
+     "items": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "title": "Payload Gates",
+     "type": "array"
+    },
+    "profile": {
+     "title": "Profile",
+     "type": "string"
+    },
+    "t_count": {
+     "title": "T Count",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "n",
+    "payload_gates",
+    "modes",
+    "budget",
+    "t_count",
+    "min_acceptance",
+    "profile",
+    "objectives"
+   ],
+   "title": "OptimizationUi",
+   "type": "object"
+  },
+  "PlanOutcome": {
+   "additionalProperties": true,
+   "properties": {
+    "conditions": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "correction": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Correction"
+    },
+    "detection": {
+     "additionalProperties": true,
+     "title": "Detection",
+     "type": "object"
+    },
+    "detection_key": {
+     "title": "Detection Key",
+     "type": "string"
+    },
+    "distance": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Distance"
+    },
+    "efficiency": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Efficiency"
+    },
+    "explanation": {
+     "$ref": "#/$defs/Explanation"
+    },
+    "feasible": {
+     "title": "Feasible",
+     "type": "boolean"
+    },
+    "goals": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Goals"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "mitigation": {
+     "title": "Mitigation",
+     "type": "string"
+    },
+    "mitigation_metrics": {
+     "additionalProperties": true,
+     "title": "Mitigation Metrics",
+     "type": "object"
+    },
+    "mitigation_total": {
+     "title": "Mitigation Total",
+     "type": "integer"
+    },
+    "quality": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quality"
+    },
+    "resource_use": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ResourceUse"
+     },
+     "title": "Resource Use",
+     "type": "array"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Score"
+    },
+    "score_breakdown": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Breakdown"
+    },
+    "success": {
+     "title": "Success",
+     "type": "boolean"
+    },
+    "totals": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Totals",
+     "type": "object"
+    },
+    "units": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": {},
+     "title": "Units",
+     "type": "object"
+    }
+   },
+   "required": [
+    "success",
+    "score",
+    "conditions",
+    "explanation",
+    "feasible",
+    "detection_key",
+    "mitigation",
+    "mitigation_total",
+    "distance",
+    "detection",
+    "mitigation_metrics",
+    "correction",
+    "totals"
+   ],
+   "title": "PlanOutcome",
+   "type": "object"
+  },
+  "PlanUi": {
+   "additionalProperties": false,
+   "properties": {
+    "caps": {
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "title": "Caps",
+     "type": "object"
+    },
+    "correction_rows": {
+     "additionalProperties": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "title": "Correction Rows",
+     "type": "object"
+    },
+    "detection_options": {
+     "additionalProperties": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "title": "Detection Options",
+     "type": "object"
+    },
+    "distances": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Distances",
+     "type": "array"
+    },
+    "mitigation_options": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Mitigation Options",
+     "type": "array"
+    },
+    "mitigation_totals": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Mitigation Totals",
+     "type": "array"
+    },
+    "n": {
+     "title": "N",
+     "type": "integer"
+    },
+    "payload_gates": {
+     "items": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array"
+     },
+     "title": "Payload Gates",
+     "type": "array"
+    }
+   },
+   "required": [
+    "detection_options",
+    "mitigation_options",
+    "mitigation_totals",
+    "distances",
+    "caps",
+    "payload_gates",
+    "n",
+    "correction_rows"
+   ],
+   "title": "PlanUi",
+   "type": "object"
+  },
+  "RepetitionMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "repetition",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "$ref": "#/$defs/RepetitionOutcome"
+       },
+       {
+        "$ref": "#/$defs/Infeasible"
+       }
+      ]
+     },
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/RepetitionUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "RepetitionMission",
+   "type": "object"
+  },
+  "RepetitionOutcome": {
+   "additionalProperties": true,
+   "properties": {
+    "conditions": {
+     "items": {
+      "$ref": "#/$defs/Condition"
+     },
+     "title": "Conditions",
+     "type": "array"
+    },
+    "corrected": {
+     "title": "Corrected",
+     "type": "boolean"
+    },
+    "efficiency": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Efficiency"
+    },
+    "explanation": {
+     "$ref": "#/$defs/Explanation"
+    },
+    "fidelity": {
+     "title": "Fidelity",
+     "type": "number"
+    },
+    "goals": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/Goals"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null
+    },
+    "injected_error": {
+     "title": "Injected Error",
+     "type": "string"
+    },
+    "instance": {
+     "title": "Instance",
+     "type": "string"
+    },
+    "quality": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Quality"
+    },
+    "recovery": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Recovery"
+    },
+    "resource_use": {
+     "default": [],
+     "items": {
+      "$ref": "#/$defs/ResourceUse"
+     },
+     "title": "Resource Use",
+     "type": "array"
+    },
+    "result_kind": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Result Kind"
+    },
+    "score": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "title": "Score"
+    },
+    "score_breakdown": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Score Breakdown"
+    },
+    "success": {
+     "title": "Success",
+     "type": "boolean"
+    },
+    "syndrome": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Syndrome",
+     "type": "array"
+    },
+    "units": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "default": {},
+     "title": "Units",
+     "type": "object"
+    }
+   },
+   "required": [
+    "success",
+    "score",
+    "conditions",
+    "explanation",
+    "instance",
+    "recovery",
+    "injected_error",
+    "fidelity",
+    "corrected",
+    "syndrome"
+   ],
+   "title": "RepetitionOutcome",
+   "type": "object"
+  },
+  "RepetitionUi": {
+   "additionalProperties": false,
+   "properties": {
+    "instances": {
+     "items": {
+      "additionalProperties": true,
+      "type": "object"
+     },
+     "title": "Instances",
+     "type": "array"
+    },
+    "recovery_options": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Recovery Options",
+     "type": "array"
+    }
+   },
+   "required": [
+    "instances",
+    "recovery_options"
+   ],
+   "title": "RepetitionUi",
+   "type": "object"
+  },
+  "ResourceUse": {
+   "additionalProperties": false,
+   "properties": {
+    "cap": {
+     "anyOf": [
+      {
+       "type": "number"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Cap"
+    },
+    "label": {
+     "title": "Label",
+     "type": "string"
+    },
+    "resource": {
+     "title": "Resource",
+     "type": "string"
+    },
+    "used": {
+     "title": "Used",
+     "type": "number"
+    }
+   },
+   "required": [
+    "resource",
+    "label",
+    "used"
+   ],
+   "title": "ResourceUse",
+   "type": "object"
+  },
+  "Resources": {
+   "additionalProperties": false,
+   "properties": {
+    "caps": {
+     "additionalProperties": {
+      "type": "number"
+     },
+     "title": "Caps",
+     "type": "object"
+    },
+    "credits": {
+     "title": "Credits",
+     "type": "number"
+    }
+   },
+   "required": [
+    "credits",
+    "caps"
+   ],
+   "title": "Resources",
+   "type": "object"
+  },
+  "VariantRef": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "label": {
+     "title": "Label",
+     "type": "string"
+    },
+    "lesson": {
+     "title": "Lesson",
+     "type": "string"
+    },
+    "params": {
+     "additionalProperties": true,
+     "title": "Params",
+     "type": "object"
+    }
+   },
+   "required": [
+    "id",
+    "label",
+    "params",
+    "lesson"
+   ],
+   "title": "VariantRef",
+   "type": "object"
+  },
+  "XCheck": {
+   "additionalProperties": false,
+   "properties": {
+    "index": {
+     "title": "Index",
+     "type": "integer"
+    },
+    "support": {
+     "items": {
+      "type": "integer"
+     },
+     "title": "Support",
+     "type": "array"
+    }
+   },
+   "required": [
+    "index",
+    "support"
+   ],
+   "title": "XCheck",
+   "type": "object"
+  }
+ },
+ "additionalProperties": true,
+ "properties": {
+  "credit_prices": {
+   "additionalProperties": {
+    "type": "number"
+   },
+   "title": "Credit Prices",
+   "type": "object"
+  },
+  "districts": {
+   "items": {
+    "$ref": "#/$defs/District"
+   },
+   "title": "Districts",
+   "type": "array"
+  },
+  "fault_vectors": {
+   "items": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "title": "Fault Vectors",
+   "type": "array"
+  },
+  "generator": {
+   "additionalProperties": true,
+   "title": "Generator",
+   "type": "object"
+  },
+  "glossary": {
+   "items": {
+    "$ref": "#/$defs/GlossaryEntry"
+   },
+   "title": "Glossary",
+   "type": "array"
+  },
+  "missions": {
+   "items": {
+    "discriminator": {
+     "mapping": {
+      "choice": "#/$defs/ChoiceMission",
+      "decoding": "#/$defs/DecodingMission",
+      "detection": "#/$defs/DetectionMission",
+      "diagnosis": "#/$defs/DiagnosisMission",
+      "distance": "#/$defs/DistanceMission",
+      "drift": "#/$defs/DriftMission",
+      "experiment": "#/$defs/ExperimentMission",
+      "integrated": "#/$defs/IntegratedMission",
+      "joint": "#/$defs/JointMission",
+      "mitigation": "#/$defs/MitigationMission",
+      "optimization": "#/$defs/OptimizationMission",
+      "repetition": "#/$defs/RepetitionMission"
+     },
+     "propertyName": "kind"
+    },
+    "oneOf": [
+     {
+      "$ref": "#/$defs/ExperimentMission"
+     },
+     {
+      "$ref": "#/$defs/RepetitionMission"
+     },
+     {
+      "$ref": "#/$defs/DetectionMission"
+     },
+     {
+      "$ref": "#/$defs/OptimizationMission"
+     },
+     {
+      "$ref": "#/$defs/DiagnosisMission"
+     },
+     {
+      "$ref": "#/$defs/MitigationMission"
+     },
+     {
+      "$ref": "#/$defs/DecodingMission"
+     },
+     {
+      "$ref": "#/$defs/DistanceMission"
+     },
+     {
+      "$ref": "#/$defs/DriftMission"
+     },
+     {
+      "$ref": "#/$defs/JointMission"
+     },
+     {
+      "$ref": "#/$defs/IntegratedMission"
+     },
+     {
+      "$ref": "#/$defs/ChoiceMission"
+     }
+    ]
+   },
+   "title": "Missions",
+   "type": "array"
+  },
+  "notice": {
+   "title": "Notice",
+   "type": "string"
+  },
+  "schema": {
+   "title": "Schema",
+   "type": "string"
+  },
+  "state_machine": {
+   "additionalProperties": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "title": "State Machine",
+   "type": "object"
+  },
+  "test_vectors": {
+   "items": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "title": "Test Vectors",
+   "type": "array"
+  }
+ },
+ "required": [
+  "schema",
+  "generator",
+  "notice",
+  "districts",
+  "missions",
+  "glossary",
+  "test_vectors",
+  "fault_vectors",
+  "state_machine",
+  "credit_prices"
+ ],
+ "title": "Campaign",
+ "type": "object"
+}

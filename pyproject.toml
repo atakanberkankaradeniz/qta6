@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qta6"
-version = "0.1.0"
+version = "1.0.0"
 description = "QTA6: a simulation-backed strategy game about quantum error detection, mitigation and correction"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
-license = { text = "Apache-2.0" }
+# no licence field: the project owner has not chosen a licence (README, docs/known_limitations.md); all rights reserved until one is added
 dependencies = [
   "qiskit>=2.6,<2.7",
   "qiskit-aer>=0.18,<0.19",

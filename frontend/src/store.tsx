@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { defaultApiBase } from "./config";
 import { useOptionalSettings } from "./settings";
+import { missionErrors, validateCampaign } from "./validate";
+import type { Campaign } from "./generated/campaign";
 import {
   applyVariant, canAfford, canGo, charge, creditCost, decodingEfficiency, gradeLive, scenarioCount, scenarioFor, DEMO_IDS, DEMO_KEY, emptyProgress, evaluateCorrection, isUnlocked, loadProgress, newWallet, outcomeUnits,
   safeStorage, saveProgress, SAVE_KEY, validateProgress, type GameState, type Json, type Progress, type Wallet,
@@ -10,8 +12,10 @@ export interface Run { key: string; outcome: Json; n: number }
 export type ApiState = "unknown" | "online" | "offline" | "disabled";
 
 interface Ctx {
-  data: Json | null;
+  data: Campaign | null;
   error: string | null;
+  /** Missions withheld at load because their data failed the generated schema (the rest of the campaign stays playable). */
+  dataIssues: { id: string; title: string; errors: string[] }[];
   apiBase: string | null;
   apiState: ApiState;
   apiAvailable: boolean;
@@ -77,6 +81,7 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
   const later = (ms: number, fn: () => void) => { sfxTimers.current.push(setTimeout(fn, ms)); };
   const [data, setData] = useState<Json | null>(initialData ?? null);
   const [error, setError] = useState<string | null>(null);
+  const [dataIssues, setDataIssues] = useState<Ctx["dataIssues"]>([]);
   const [apiBase, setApiBase] = useState<string | null>(() => defaultApiBase());
   const [apiState, setApiState] = useState<ApiState>(() => (defaultApiBase() === null ? "disabled" : "unknown"));
   const [state, setState] = useState<GameState>("main_menu");
@@ -117,7 +122,14 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
     if (!file || variantFiles.current[file] || typeof fetch !== "function") return;
     variantFiles.current[file] = true;
     try {
-      fetch(file).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.missions) Object.assign(variantsRef.current, j.missions); }).catch(() => undefined);
+      fetch(file).then((r) => (r.ok ? r.json() : null)).then((j) => {
+        if (!j?.missions) return;
+        for (const [id, vs] of Object.entries<Json[]>(j.missions)) {
+          const base = data?.missions.find((x: Json) => x.id === id);
+          // a variant is only used if the mission it produces passes the same schema as the original
+          if (base) variantsRef.current[id] = vs.filter((v, i) => missionErrors(applyVariant(base, v, i + 1)).length === 0);
+        }
+      }).catch(() => undefined);
     } catch { /* no network layer (tests): originals only */ }
   };
   const scenario = (m: Json, index: number): Json => {
@@ -131,7 +143,14 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
     if (initialData) return;
     let live = true;
     fetch(dataUrl).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`campaign data HTTP ${r.status}`))))
-      .then((j) => { if (live) setData(j); }).catch((e) => { if (live) setError(String(e)); });
+      .then((j) => {
+        if (!live) return;
+        const v = validateCampaign(j); // the data contract generated from the Python models
+        if (v.fatal.length) { setError(`campaign data failed validation: ${v.fatal.slice(0, 3).join("; ")}`); return; }
+        setDataIssues(v.withheld);
+        if (v.withheld.length) console.warn("missions withheld by data validation", v.withheld);
+        setData(v.data);
+      }).catch((e) => { if (live) setError(String(e)); });
     return () => { live = false; };
   }, [dataUrl, initialData]);
 
@@ -340,9 +359,9 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
   const unlocked = useCallback((m: Json) => (mode === "demo" ? DEMO_IDS.includes(m.id) : isUnlocked(campaignProgress, m)), [mode, campaignProgress]);
 
   const value = useMemo<Ctx>(() => ({
-    data, error, apiBase, apiState, apiAvailable: apiState === "online", recheckApi, state, mode, progress, campaignProgress, demoProgress, mission, wallet, history, last, solved, notice, setNoticeText: setNotice, lastSpend,
+    data, error, dataIssues, apiBase, apiState, apiAvailable: apiState === "online", recheckApi, state, mode, progress, campaignProgress, demoProgress, mission, wallet, history, last, solved, notice, setNoticeText: setNotice, lastSpend,
     go, selectMission, begin, run, submitCorrection, submitDiagnosis, continuePlaying, finish, restart, leaveMission, resetCampaign, resetDemo, startDemo, setDifficulty, isUnlocked: unlocked,
-  }), [data, error, apiBase, apiState, recheckApi, state, mode, progress, campaignProgress, demoProgress, mission, wallet, history, last, solved, notice, lastSpend, go, unlocked]); // eslint-disable-line react-hooks/exhaustive-deps
+  }), [data, error, dataIssues, apiBase, apiState, recheckApi, state, mode, progress, campaignProgress, demoProgress, mission, wallet, history, last, solved, notice, lastSpend, go, unlocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }
