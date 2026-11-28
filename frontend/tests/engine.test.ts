@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  CREDIT_PRICES, TRANSITIONS, canAfford, charge, creditCost, decodingEfficiency, emptyProgress, gradeLive, residualAnalysis, evaluateCorrection, isUnlocked, loadProgress, newWallet,
+  CREDIT_PRICES, TRANSITIONS, canAfford, charge, creditCost, decodingEfficiency, emptyProgress, gradeLive, residualAnalysis, applyVariant, scenarioCount, scenarioFor, evaluateCorrection, isUnlocked, loadProgress, newWallet,
   saveProgress, validateProgress,
 } from "../src/engine";
 
@@ -53,6 +53,23 @@ describe("cross-language conformance with the Python engine", () => {
 
   it("credit price list equals the Python price list", () => {
     expect(CREDIT_PRICES).toEqual(data.credit_prices);
+  });
+});
+
+describe("verified variants", () => {
+  it("the first attempt plays the original, each finished attempt the next variant, and the variant replaces the scientific payload", () => {
+    const m = data.missions.find((x: any) => x.id === "C6");
+    expect(scenarioCount(m)).toBe(1 + m.variants_index.length);
+    expect(scenarioFor(m, 0)).toBe(0);
+    expect(scenarioFor(m, 1)).toBe(1);
+    expect(scenarioFor(m, scenarioCount(m))).toBe(0);
+    const fake = { id: "v1", label: "p = 0.25%", params: {}, lesson: "x", ui: { qubit_budget: 70 }, outcomes: { "5": { success: true } }, reference: {}, success_conditions: ["c"] };
+    const played = applyVariant(m, fake, 1);
+    expect(played.ui.qubit_budget).toBe(70);
+    expect(played.success_conditions).toEqual(["c"]);
+    expect(played.variant).toEqual({ id: "v1", label: "p = 0.25%", index: 1, of: scenarioCount(m) });
+    expect(played.params).toBeUndefined();
+    expect(applyVariant(m, null, 0).outcomes).toBe(m.outcomes);
   });
 });
 

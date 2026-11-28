@@ -196,6 +196,18 @@ export function evaluateCorrection(edges: Edge[], events: number[], chosen: numb
            path_cost: cost, predicted_logical_flip: obs, residual };
 }
 
+// ---- verified mission variants (mirrors qta6.export.campaign.apply_variant) ----
+/** Number of scenarios of a mission: the original plus its verified variants. */
+export const scenarioCount = (m: Json): number => 1 + (m?.variants_index?.length ?? 0);
+/** The mission as played with variant `v` (null = the original): the variant replaces the scientific payload and any text it overrides. */
+export function applyVariant(m: Json, v: Json | null, index: number): Json {
+  if (!v) return { ...m, variant: { id: "v0", label: "original scenario", index: 0, of: scenarioCount(m) } };
+  const { id, label, params: _p, lesson: _l, ...payload } = v;
+  return { ...m, ...payload, variant: { id, label, index, of: scenarioCount(m) } };
+}
+/** Which scenario an attempt plays: the original first, then each finished attempt moves to the next verified variant. */
+export const scenarioFor = (m: Json, finishedAttempts: number): number => finishedAttempts % scenarioCount(m);
+
 // ---- grading (mirrors qta6.game.grading: success is the gate, efficiency is ranked only among passing plans) ----
 export const PASS_FLOOR = 60;
 /** 0 for a failed attempt; 60-100 for a passing one (60 + 40 x efficiency). */

@@ -853,39 +853,63 @@ BUILDERS = {"experiment": build_experiment_mission, "repetition": build_repetiti
             "joint": build_joint_mission, "integrated": build_integrated_mission}
 
 
-def build_campaign(profile: str = "standard", only: list[str] | None = None, progress=None) -> dict:
+def build_entry(m: dict, size: dict, profile: str) -> tuple[dict, dict]:
+    """Run the scientific builder of one mission definition and return (exported entry, conformance vectors).
+
+    Separation of concerns: the builder (science + conditions) returns ui / outcomes / reference; this function attaches the resource
+    units of every action and grades the action table (``qta6.game.grading``); presentation text lives in the mission definition."""
+    t0 = time.perf_counter()
+    ui, outcomes, ref = BUILDERS[m["kind"]](m, size)
+    vec = {"test_vectors": ref.pop("test_vectors", []), "fault_vectors": [v | {"mission": m["id"]} for v in ref.pop("fault_vectors", [])]}
+    for o in outcomes.values():  # every executed action exports the resource units it consumes (single source of truth)
+        if o.get("feasible") is not False and "units" not in o:
+            o["units"] = _units({"kind": m["kind"]}, o)
+    if outcomes:  # mission result first, efficiency among passing plans second (qta6.game.grading)
+        ref["grading"] = grade_table(outcomes, dict(m["resources"]["caps"]), m["resources"].get("credits"), credit_cost)
+    elapsed = time.perf_counter() - t0
+    entry = {k: v for k, v in m.items() if k != "config"}
+    entry["noise"] = noise_info(m["noise_profile"])
+    entry["provenance"] = {"kind": "precomputed", "result_kinds": sorted({o.get("result_kind") for o in outcomes.values() if o.get("result_kind")} or {"exact_numerical"}),
+                           "build_profile": profile, "seconds": round(elapsed, 2), "n_outcomes": len(outcomes)}
+    entry |= {"ui": ui, "outcomes": outcomes, "reference": ref, "config_public": {k: v for k, v in m["config"].items() if k not in ("instances",)}}
+    return entry, vec
+
+
+def build_campaign(profile: str = "standard", only: list[str] | None = None, progress=None, variants: bool = True) -> dict:
+    """The campaign data. Verified variants (``qta6.scenarios.variants``) are returned under ``_variants`` ({district: {mission: [...]}})
+    and written to separate files by the exporter, so the first page load does not grow with the number of variants."""
+    from .variants import build_variants
     size = PROFILE_SIZES[profile]
     missions = []
     vectors: list[dict] = []
     fvectors: list[dict] = []
+    variant_files: dict[str, dict[str, list]] = {}
+    variant_report: dict[str, dict] = {}
     for m in MISSIONS:
         if only and m["id"] not in only:
             continue
         t0 = time.perf_counter()
-        ui, outcomes, ref = BUILDERS[m["kind"]](m, size)
-        vectors += ref.pop("test_vectors", [])
-        fvectors += [v | {"mission": m["id"]} for v in ref.pop("fault_vectors", [])]
-        elapsed = time.perf_counter() - t0
-        for o in outcomes.values():  # every executed action exports the resource units it consumes (single source of truth)
-            if o.get("feasible") is not False and "units" not in o:
-                o["units"] = _units({"kind": m["kind"]}, o)
-        if outcomes:  # mission result first, efficiency among passing plans second (qta6.game.grading)
-            ref["grading"] = grade_table(outcomes, dict(m["resources"]["caps"]), m["resources"].get("credits"), credit_cost)
-        entry = {k: v for k, v in m.items() if k != "config"}
-        entry["noise"] = noise_info(m["noise_profile"])
-        entry["provenance"] = {"kind": "precomputed", "result_kinds": sorted({o.get("result_kind") for o in outcomes.values() if o.get("result_kind")} or {"exact_numerical"}),
-                               "build_profile": profile, "seconds": round(elapsed, 2), "n_outcomes": len(outcomes)}
-        entry |= {"ui": ui, "outcomes": outcomes, "reference": ref, "config_public": {k: v for k, v in m["config"].items() if k not in ("instances",)}}
+        entry, vec = build_entry(m, size, profile)
+        vectors += vec["test_vectors"]
+        fvectors += vec["fault_vectors"]
+        if variants:
+            vs, rep = build_variants(m, size, lambda md: build_entry(md, size, profile)[0])
+            if vs:
+                entry["variants_index"] = [{"id": v["id"], "label": v["label"], "params": v["params"], "lesson": v["lesson"]} for v in vs]
+                entry["variants_file"] = f"data/variants/{m['district']}.json"
+                variant_files.setdefault(m["district"], {})[m["id"]] = vs
+            if rep:
+                variant_report[m["id"]] = rep
         missions.append(entry)
         if progress:
-            progress(m["id"], elapsed, len(outcomes))
+            progress(m["id"], time.perf_counter() - t0, len(entry["outcomes"]))
     issues = {m["id"]: mission_issues(m) for m in missions}
     issues = {k: v for k, v in issues.items() if v}
     if issues and profile == "standard" and not only:
         raise RuntimeError(f"unsolvable or inconsistent missions: {issues}")  # build-time gate: never ship an unwinnable mission
     return {"schema": DATA_SCHEMA_VERSION, "generator": {"qta6": __version__, "profile": profile, "source_revision": git_revision(),
-                                                          "software": software_versions(), "solvability_issues": issues},
+                                                          "software": software_versions(), "solvability_issues": issues, "variants": variant_report},
             "notice": "All results were produced by running the QTA6 scientific engine (precomputed, not live). Noise profiles are synthetic game scenarios.",
             "districts": DISTRICTS, "missions": missions, "glossary": GLOSSARY, "test_vectors": vectors, "fault_vectors": fvectors,
             "state_machine": {k.value: sorted(t.value for t in v) for k, v in TRANSITIONS.items()},
-            "credit_prices": CREDIT_PRICES}
+            "credit_prices": CREDIT_PRICES, "_variants": variant_files}

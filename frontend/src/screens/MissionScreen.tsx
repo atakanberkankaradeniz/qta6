@@ -46,6 +46,7 @@ export function MissionScreen() {
           {total ? <span className="chip" aria-label={`${Object.values(solved).filter(Boolean).length} of ${total} instances solved`}>solved {Object.values(solved).filter(Boolean).length}/{total}</span> : null}
           <span className="sr-only" role="status">{state.replace(/_/g, " ")}</span>
           {mode === "demo" && <span className="chip hot">Quick Demo</span>}
+          {mission.variant && mission.variant.of > 1 && <span className="chip" title={`Scenario: ${mission.variant.label}. Every scenario is built by the engine and checked automatically (solvable, a winning plan fits the budget, the lesson shows). Restart deals the next one.`}>scenario {mission.variant.index + 1}/{mission.variant.of}{mission.variant.index ? `: ${mission.variant.label}` : ""}</span>}
           <div className="tools">
             <button className="small" onClick={() => setHelp(true)} aria-label="Hint and rules for this mission"><Icon name="help" /> Hint</button>
             <button className="small" onClick={() => open("settings")} aria-label="Open settings"><Icon name="settings" /></button>

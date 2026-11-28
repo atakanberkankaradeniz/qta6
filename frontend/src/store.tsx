@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { defaultApiBase } from "./config";
 import { useOptionalSettings } from "./settings";
 import {
-  canAfford, canGo, charge, creditCost, decodingEfficiency, gradeLive, DEMO_IDS, DEMO_KEY, emptyProgress, evaluateCorrection, isUnlocked, loadProgress, newWallet, outcomeUnits,
+  applyVariant, canAfford, canGo, charge, creditCost, decodingEfficiency, gradeLive, scenarioCount, scenarioFor, DEMO_IDS, DEMO_KEY, emptyProgress, evaluateCorrection, isUnlocked, loadProgress, newWallet, outcomeUnits,
   safeStorage, saveProgress, SAVE_KEY, validateProgress, type GameState, type Json, type Progress, type Wallet,
 } from "./engine";
 
@@ -107,6 +107,25 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
   const setS = (s: GameState) => { stateRef.current = s; setState(s); };
   const setW = (w: Wallet | null) => { walletRef.current = w; setWallet(w); };
   const setSolvedBoth = (v: Record<string, boolean>) => { solvedRef.current = v; setSolved(v); };
+  // verified variants: one file per district, fetched the first time a mission of that district is opened (never blocks play: until it
+  // arrives the original scenario is used, which is also what a first attempt plays)
+  const variantsRef = useRef<Record<string, Json[]>>({});
+  const variantFiles = useRef<Record<string, true>>({});
+  const scenarioRef = useRef<Record<string, number>>({});
+  const loadVariants = (m: Json) => {
+    const file: string | undefined = m?.variants_file;
+    if (!file || variantFiles.current[file] || typeof fetch !== "function") return;
+    variantFiles.current[file] = true;
+    try {
+      fetch(file).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.missions) Object.assign(variantsRef.current, j.missions); }).catch(() => undefined);
+    } catch { /* no network layer (tests): originals only */ }
+  };
+  const scenario = (m: Json, index: number): Json => {
+    const vs = variantsRef.current[m.id];
+    const i = index > 0 && vs && vs[index - 1] ? index : 0;
+    scenarioRef.current[m.id] = i;
+    return applyVariant(m, i ? vs![i - 1] : null, i);
+  };
 
   useEffect(() => {
     if (initialData) return;
@@ -162,7 +181,11 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
     if (!m || !isOpen(m)) { setNotice(`Mission ${id} is locked`); return; }
     if (!canGo(stateRef.current, "mission_briefing")) return;
     setS("mission_briefing");
-    missionRef.current = m; setMission(m); resetAttempt(m);
+    loadVariants(m);
+    const p = modeRef.current === "demo" ? null : campaignProgress;
+    const done = p ? (p.completed[m.id]?.attempts ?? 0) + (p.failures[m.id] ?? 0) : 0; // the Quick Demo always plays the documented original
+    const played = scenario(m, scenarioFor(m, done));
+    missionRef.current = played; setMission(played); resetAttempt(played);
   };
   const begin = () => { if (walletRef.current) go("strategy_configuration"); };
 
@@ -279,11 +302,15 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
   };
 
   const restart = () => {
-    const m = missionRef.current;
-    if (!m) return;
+    const cur = missionRef.current;
+    if (!cur) return;
+    // a new attempt deals the next verified variant (campaign only), so a memorised answer does not carry over
+    const base = data?.missions.find((x: Json) => x.id === cur.id) ?? cur;
+    const m = modeRef.current === "demo" || scenarioCount(base) < 2 ? cur : scenario(base, ((scenarioRef.current[cur.id] ?? 0) + 1) % scenarioCount(base));
+    missionRef.current = m; setMission(m);
     resetAttempt(m);
-    const cur = stateRef.current;
-    if (cur === "mission_success" || cur === "mission_failure" || cur === "scientific_analysis") setS("strategy_configuration");
+    const st = stateRef.current;
+    if (st === "mission_success" || st === "mission_failure" || st === "scientific_analysis") setS("strategy_configuration");
   };
 
   /** Leave the current mission for the map (confirmation is the UI's job); attempt state is dropped. */

@@ -28,13 +28,35 @@ def validate(data: dict) -> None:
 
 def export_campaign(profile: str, out: Path | None = None, only: list[str] | None = None, progress=None) -> Path:
     data = build_campaign(profile, only=only, progress=progress)
+    variants = data.pop("_variants", {})
     if not only:
         validate(data)
     path = out or DEFAULT_OUT
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, separators=(",", ":"), default=float))
+    vdir = path.parent / "variants"  # one file per district, fetched by the browser only when a mission of that district is opened
+    vdir.mkdir(exist_ok=True)
+    for old in vdir.glob("*.json"):
+        old.unlink()
+    for district, payload in variants.items():
+        (vdir / f"{district}.json").write_text(json.dumps({"schema": data["schema"], "district": district, "missions": payload},
+                                                          separators=(",", ":"), default=float))
     return path
 
 
-def load_campaign(path: Path | None = None) -> dict:
-    return json.loads((path or DEFAULT_OUT).read_text())
+def load_campaign(path: Path | None = None, with_variants: bool = False) -> dict:
+    """The exported campaign; with ``with_variants`` every mission that has variants gets them under ``variants`` (from the district files)."""
+    p = path or DEFAULT_OUT
+    data = json.loads(p.read_text())
+    if with_variants:
+        for m in data["missions"]:
+            if "variants_file" in m:
+                vf = p.parent / "variants" / Path(m["variants_file"]).name
+                m["variants"] = json.loads(vf.read_text())["missions"][m["id"]]
+    return data
+
+
+def apply_variant(mission: dict, variant: dict) -> dict:
+    """The mission as played with ``variant``: the variant replaces the scientific payload and any text it overrides."""
+    keep = {k: v for k, v in mission.items() if k not in ("variants",)}
+    return keep | {k: v for k, v in variant.items() if k not in ("id", "label", "params", "lesson")} | {"variant": {"id": variant["id"], "label": variant["label"]}}
