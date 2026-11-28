@@ -71,15 +71,19 @@ export function LineChart({ series, xLabel, yLabel, logY = false, logX = false, 
   if (!logY) { y0 = Math.min(0, y0); y1 += 0.05 * (y1 - y0); } else { y0 -= 0.1; y1 += 0.1; }
   const sx = (t: number) => L + ((t - x0) / (x1 - x0)) * (w - L - R), sy = (t: number) => T + (1 - (t - y0) / (y1 - y0)) * (h - T - B);
   const px = (x: number) => sx(tx(x)), py = (y: number) => sy(ty(y));
-  const ticksT = (a: number, b: number, log: boolean) => (log ? Array.from({ length: Math.max(0, Math.floor(b) - Math.ceil(a) + 1) }, (_, i) => Math.ceil(a) + i) : [0, 0.25, 0.5, 0.75, 1].map((f) => a + f * (b - a)));
-  const fx = (t: number) => (logX ? `1e${t}` : Math.abs(t) >= 1000 ? `${Math.round(t / 100) / 10}k` : String(Math.round(t * 100) / 100));
+  // log axes: 1, 2 and 5 times each power of ten inside the range (so a narrow range still gets labelled ticks)
+  const ticksT = (a: number, b: number, log: boolean) => (log
+    ? Array.from({ length: Math.floor(b) - Math.floor(a) + 1 }, (_, i) => Math.floor(a) + i).flatMap((e) => [1, 2, 5].map((m) => e + Math.log10(m))).filter((t) => t >= a - 1e-9 && t <= b + 1e-9)
+    : [0, 0.25, 0.5, 0.75, 1].map((f) => a + f * (b - a)));
+  const logLabel = (t: number) => { const v = 10 ** t; return v >= 1000 ? `${Math.round(v / 1000)}k` : v >= 1 ? String(Math.round(v)) : v.toExponential(0).replace("e-", "e−"); };
+  const fx = (t: number) => (logX ? logLabel(t) : Math.abs(t) >= 1000 ? `${Math.round(t / 100) / 10}k` : String(Math.round(t * 100) / 100));
   const fy = fmtY ?? ((y: number) => (Math.abs(y) < 1e-3 && y !== 0 ? y.toExponential(0) : y.toPrecision(2)));
   return (
     <div className="linechart">
       <svg viewBox={`0 0 ${w} ${h}`} width="100%" style={{ maxWidth: w }} role="img" aria-label={`${yLabel} against ${xLabel} for ${series.map((s) => s.name).join(", ")}. The data table below lists every point.`}>
         <rect x={L} y={T} width={w - L - R} height={h - T - B} fill="#0a0f28" stroke="#2B3366" />
         {ticksT(x0, x1, logX).map((t) => <g key={`x${t}`}><line x1={sx(t)} x2={sx(t)} y1={T} y2={h - B} stroke="#1c2350" /><text x={sx(t)} y={h - B + 14} fontSize={10} fill="#B4BBDD" textAnchor="middle">{fx(t)}</text></g>)}
-        {ticksT(y0, y1, logY).map((t) => <g key={`y${t}`}><line y1={sy(t)} y2={sy(t)} x1={L} x2={w - R} stroke="#1c2350" /><text y={sy(t) + 3} x={L - 6} fontSize={10} fill="#B4BBDD" textAnchor="end">{logY ? `1e${t}` : fy(t)}</text></g>)}
+        {ticksT(y0, y1, logY).map((t) => <g key={`y${t}`}><line y1={sy(t)} y2={sy(t)} x1={L} x2={w - R} stroke="#1c2350" /><text y={sy(t) + 3} x={L - 6} fontSize={10} fill="#B4BBDD" textAnchor="end">{logY ? logLabel(t) : fy(t)}</text></g>)}
         <text x={(L + w - R) / 2} y={h - 6} textAnchor="middle" fontSize={11} fill="#F1F5F9">{xLabel}{logX ? " (log scale)" : ""}</text>
         <text x={12} y={(T + h - B) / 2} fontSize={11} fill="#F1F5F9" textAnchor="middle" transform={`rotate(-90 12 ${(T + h - B) / 2})`}>{yLabel}{logY ? " (log)" : ""}</text>
         {threshold && <g><line x1={L} x2={w - R} y1={py(threshold.y)} y2={py(threshold.y)} stroke="#FF8A45" strokeDasharray="6 4" strokeWidth={1.5} /><text x={w - R - 4} y={py(threshold.y) - 4} fontSize={10} fill="#FF8A45" textAnchor="end">{threshold.label}</text></g>}

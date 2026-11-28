@@ -21,7 +21,7 @@ const path = require("path");
     await page.getByRole("button", { name: "Run live" }).click();
     await page.getByText(/computed live · experiment/).waitFor({ timeout: 60000 });
     const ms = Date.now() - t0;
-    const body = await page.locator("pre.json").innerText();
+    const body = await page.locator("pre.json").textContent();
     return { ms, has: expect.every((k) => body.includes(k)) };
   };
   out.detection = await run("detection", ["postselected_fidelity", "acceptance"]);

@@ -1,0 +1,251 @@
+{
+ "generated_by": "scripts/low_p_correction.py",
+ "source_revision": "269041f+dirty",
+ "software": {
+  "python": "3.12.0",
+  "qiskit": "2.6.2",
+  "qiskit-aer": "0.18.4",
+  "qiskit-paulice": "0.3",
+  "stim": "1.16.0",
+  "pymatching": "2.4.0",
+  "sinter": "1.16.0",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "networkx": "3.7",
+  "pandas": "3.1.1",
+  "matplotlib": "3.11.2",
+  "pydantic": "2.14.4",
+  "fastapi": "0.165.0"
+ },
+ "machine": {
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.12.0"
+ },
+ "model": "Stim rotated_memory_z, uniform circuit-level depolarizing noise p on gates, resets, measurements and idle data; rounds = d; PyMatching on the detector error model",
+ "rows": {
+  "3": {
+   "distance": 3,
+   "rounds": 3,
+   "p": 0.001,
+   "trials": 2000000,
+   "failures": 1537,
+   "p_logical": 0.0007685,
+   "wilson95": [
+    0.0007310419267932549,
+    0.0008078758467724643
+   ],
+   "clopper_pearson95": [
+    0.0007305696337159322,
+    0.000807887732213847
+   ],
+   "per_seed": [
+    {
+     "seed": 1003,
+     "trials": 200000,
+     "failures": 159
+    },
+    {
+     "seed": 1040,
+     "trials": 200000,
+     "failures": 152
+    },
+    {
+     "seed": 1077,
+     "trials": 200000,
+     "failures": 151
+    },
+    {
+     "seed": 1114,
+     "trials": 200000,
+     "failures": 172
+    },
+    {
+     "seed": 1151,
+     "trials": 200000,
+     "failures": 145
+    },
+    {
+     "seed": 1188,
+     "trials": 200000,
+     "failures": 146
+    },
+    {
+     "seed": 1225,
+     "trials": 200000,
+     "failures": 165
+    },
+    {
+     "seed": 1262,
+     "trials": 200000,
+     "failures": 141
+    },
+    {
+     "seed": 1299,
+     "trials": 200000,
+     "failures": 151
+    },
+    {
+     "seed": 1336,
+     "trials": 200000,
+     "failures": 155
+    }
+   ]
+  },
+  "5": {
+   "distance": 5,
+   "rounds": 5,
+   "p": 0.001,
+   "trials": 2000000,
+   "failures": 266,
+   "p_logical": 0.000133,
+   "wilson95": [
+    0.00011794935003835448,
+    0.00014997086476975638
+   ],
+   "clopper_pearson95": [
+    0.00011749657504452041,
+    0.0001499799550076848
+   ],
+   "per_seed": [
+    {
+     "seed": 1005,
+     "trials": 200000,
+     "failures": 22
+    },
+    {
+     "seed": 1042,
+     "trials": 200000,
+     "failures": 22
+    },
+    {
+     "seed": 1079,
+     "trials": 200000,
+     "failures": 33
+    },
+    {
+     "seed": 1116,
+     "trials": 200000,
+     "failures": 28
+    },
+    {
+     "seed": 1153,
+     "trials": 200000,
+     "failures": 32
+    },
+    {
+     "seed": 1190,
+     "trials": 200000,
+     "failures": 31
+    },
+    {
+     "seed": 1227,
+     "trials": 200000,
+     "failures": 23
+    },
+    {
+     "seed": 1264,
+     "trials": 200000,
+     "failures": 28
+    },
+    {
+     "seed": 1301,
+     "trials": 200000,
+     "failures": 26
+    },
+    {
+     "seed": 1338,
+     "trials": 200000,
+     "failures": 21
+    }
+   ]
+  },
+  "7": {
+   "distance": 7,
+   "rounds": 7,
+   "p": 0.001,
+   "trials": 2000000,
+   "failures": 40,
+   "p_logical": 2e-05,
+   "wilson95": [
+    1.4688485068776394e-05,
+    2.723216382334744e-05
+   ],
+   "clopper_pearson95": [
+    1.4288330454349603e-05,
+    2.723422497080679e-05
+   ],
+   "per_seed": [
+    {
+     "seed": 1007,
+     "trials": 200000,
+     "failures": 1
+    },
+    {
+     "seed": 1044,
+     "trials": 200000,
+     "failures": 5
+    },
+    {
+     "seed": 1081,
+     "trials": 200000,
+     "failures": 7
+    },
+    {
+     "seed": 1118,
+     "trials": 200000,
+     "failures": 3
+    },
+    {
+     "seed": 1155,
+     "trials": 200000,
+     "failures": 4
+    },
+    {
+     "seed": 1192,
+     "trials": 200000,
+     "failures": 1
+    },
+    {
+     "seed": 1229,
+     "trials": 200000,
+     "failures": 6
+    },
+    {
+     "seed": 1266,
+     "trials": 200000,
+     "failures": 3
+    },
+    {
+     "seed": 1303,
+     "trials": 200000,
+     "failures": 3
+    },
+    {
+     "seed": 1340,
+     "trials": 200000,
+     "failures": 7
+    }
+   ]
+  }
+ },
+ "ratios": {
+  "3->5": {
+   "point": 5.778195488721804,
+   "conservative_interval": [
+    4.871115167880259,
+    6.8758406949966995
+   ],
+   "note": "ratio of logical failure rates; the interval combines the two Clopper-Pearson bounds (conservative); a point value is reported only for context and must not be quoted without the interval"
+  },
+  "5->7": {
+   "point": 6.6499999999999995,
+   "conservative_interval": [
+    4.3142984671114615,
+    10.496674575581952
+   ],
+   "note": "ratio of logical failure rates; the interval combines the two Clopper-Pearson bounds (conservative); a point value is reported only for context and must not be quoted without the interval"
+  }
+ },
+ "seconds": 7.1,
+ "note": "Stim's sampler is deterministic per seed on one machine and version; other machines give different but statistically equivalent samples. The committed 60 000-shot result (one failure at d = 7) is left unchanged in results/."
+}

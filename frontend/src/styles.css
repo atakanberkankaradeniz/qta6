@@ -295,3 +295,7 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .model-limits { border-left:3px solid #FF8A45; padding:4px 10px; margin-top:10px; color:var(--muted); }
 .choice-lattice { margin:6px 0; } .choice-lattice svg { width:100%; height:auto; max-height:320px; }
 .linechart .legend { margin-top:4px; }
+/* sandbox */
+.saved-list { list-style:none; padding:0; display:grid; gap:4px; } .saved-list li { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.sandbox-result pre.json { max-height:320px; overflow:auto; }
+.sandbox-result .tbl td, .tbl td.mono { white-space:nowrap; }
