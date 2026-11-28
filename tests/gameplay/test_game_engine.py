@@ -30,7 +30,7 @@ def play(g: Game, mid: str) -> None:
 
 def test_campaign_data_validates_and_is_complete():
     validate(DATA)
-    assert len(DATA["missions"]) == 29 and len(DATA["districts"]) == 6
+    assert len(DATA["missions"]) == 34 and len(DATA["districts"]) == 6
     kinds = {m["kind"] for m in DATA["missions"]}
     assert {"detection", "mitigation", "decoding", "integrated", "experiment", "optimization"} <= kinds
     for m in DATA["missions"]:

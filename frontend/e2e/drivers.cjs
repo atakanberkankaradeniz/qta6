@@ -51,6 +51,16 @@ const drivers = {
     await page.getByRole("button", { name: "Submit diagnosis" }).click();
     await finishMission(page, m, ctx);
   },
+  async choice(page, m, ctx = {}) {
+    const key = cheapestWin(m);
+    const parts = key.split("|");
+    for (const [i, [, opts]] of Object.entries(m.ui.dims).entries()) {
+      const o = opts.find((x) => x.value === parts[i]);
+      await page.getByRole("radio", { name: o.label, exact: true }).check();
+    }
+    await page.getByRole("button", { name: /^Execute$/ }).click();
+    await finishMission(page, m, ctx);
+  },
   async mitigation(page, m, ctx = {}) {
     const key = cheapestWin(m);
     const parts = key.split("|");

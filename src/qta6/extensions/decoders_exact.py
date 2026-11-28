@@ -105,11 +105,13 @@ class _DSU:
         return ra
 
 
-def union_find_decode(n_det: int, edges: list[GraphEdge], syndrome: list[int]) -> list[int]:
+def union_find_decode(n_det: int, edges: list[GraphEdge], syndrome: list[int], ops: list[int] | None = None) -> list[int]:
     """Union-find decoder (unweighted growth in half-edge steps, then peeling). Returns the ids of the edges of the correction.
 
     The boundary is the extra vertex ``n_det``; a cluster that touches it may absorb any parity. The returned correction always reproduces the syndrome.
+    ``ops`` (a one-element list) is incremented by the elementary operations performed: half-edge growths, unions and peeling steps.
     """
+    count = ops if ops is not None else [0]
     B = n_det
     eu = [e.u for e in edges]; ev = [B if e.v is None else e.v for e in edges]
     inc: list[list[int]] = [[] for _ in range(n_det + 1)]
@@ -136,6 +138,7 @@ def union_find_decode(n_det: int, edges: list[GraphEdge], syndrome: list[int]) -
                 for e in inc[v]:
                     if grown[e] < 2:
                         grow.append(e)
+        count[0] += len(grow)
         for e in grow:
             grown[e] = min(2, grown[e] + 1)
         for e in set(grow):
@@ -144,6 +147,7 @@ def union_find_decode(n_det: int, edges: list[GraphEdge], syndrome: list[int]) -
                 ra, rb = dsu.find(a), dsu.find(b)
                 in_cluster[a] = in_cluster[b] = True
                 if ra != rb:
+                    count[0] += 1
                     r = dsu.union(ra, rb)
                     other = rb if r == ra else ra
                     parity[r] = parity[ra] + parity[rb]
@@ -169,6 +173,7 @@ def union_find_decode(n_det: int, edges: list[GraphEdge], syndrome: list[int]) -
                 if w not in seen:
                     seen.add(w); parent[w] = (v, e); stack.append(w)
         for v in reversed(order):
+            count[0] += 1
             p, e = parent[v]
             if p is None:
                 continue
@@ -190,6 +195,32 @@ def union_find_predictor(distance: int, p: float):
         return sum(edges[i].obs for i in corr) & 1
 
     return predict
+
+
+def expected_operations(distance: int, p: float, dist: np.ndarray | None = None) -> dict[str, float]:
+    """Expected elementary operations per syndrome (exact average over the syndrome distribution) of two textbook decoders.
+
+    * union-find: counted on this implementation (half-edge growths + unions + peeling steps);
+    * MWPM: operation-count MODEL of the textbook construction (a Dijkstra search from each of the k defects on the matching graph,
+      k (E + V log2 V), then a blossom matching on the k defects and the boundary, (k + 1)^3). It is not a measurement of PyMatching,
+      whose sparse-blossom algorithm is far faster in practice; it only shows how the costs scale.
+    """
+    edges, remap = graph(distance, p)
+    n = len(remap)
+    dist = joint_distribution(distance, p) if dist is None else dist
+    V, E = n + 1, len(edges)
+    uf = mw = 0.0
+    for s in range(dist.shape[0]):
+        w = float(dist[s].sum())
+        if w <= 0:
+            continue
+        syn = [(s >> i) & 1 for i in range(n)]
+        k = sum(syn)
+        c = [0]
+        union_find_decode(n, edges, syn, c)
+        uf += w * c[0]
+        mw += w * (k * (E + V * math.log2(V)) + (k + 1) ** 3 if k else 0)
+    return {"union_find": uf, "mwpm": mw}
 
 
 def correction_syndrome(n_det: int, edges: list[GraphEdge], corr: list[int]) -> list[int]:

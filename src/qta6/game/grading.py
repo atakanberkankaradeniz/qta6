@@ -46,7 +46,7 @@ def resource_use(units: dict, caps: dict, credits_used: float | None = None, cre
         if not v:
             continue
         rows.append({"resource": k, "label": RESOURCE_LABEL.get(k, k.replace("_", " ")), "used": v, "cap": caps.get(k)})
-    if credits_used is not None:
+    if credits_used:
         rows.append({"resource": "credits", "label": "credits", "used": round(credits_used, 3), "cap": credit_cap})
     rows.sort(key=lambda r: (r["cap"] is None, r["resource"]))
     return rows

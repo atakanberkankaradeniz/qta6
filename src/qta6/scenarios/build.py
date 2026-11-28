@@ -44,8 +44,8 @@ from ..optimization.strategies import regret as score_regret
 from ..statistics.intervals import wilson_interval
 
 PROFILE_SIZES = {
-    "smoke": {"trials": 60, "dist_shots": 6000, "stat_shots": 4000},
-    "standard": {"trials": 300, "dist_shots": 40000, "stat_shots": 20000},
+    "smoke": {"profile": "smoke", "trials": 60, "dist_shots": 6000, "stat_shots": 4000},
+    "standard": {"profile": "standard", "trials": 300, "dist_shots": 40000, "stat_shots": 20000},
 }
 
 MISSION_NOISE: dict[str, dict] = {
@@ -62,6 +62,8 @@ MISSION_NOISE: dict[str, dict] = {
     "code_capacity": {"category": "analytically derived", "description": "Independent X errors on data qubits with perfect syndrome measurement (code-capacity simplification); detector structure from the real Stim circuit."},
     "circuit_depolarizing": {"category": "synthetic", "description": "Stim circuit-level uniform depolarizing noise (gates, resets, measurement, idle data)."},
     "phenomenological": {"category": "synthetic", "description": "Data depolarization plus measurement flips each round (no gate noise); detector error model from Stim."},
+    "coherent_x": {"category": "analytically derived", "description": r"A fixed coherent over-rotation $e^{-i\theta X/2}$ ($\theta=0.06$ rad) after every layer of a single qubit; exact density matrices."},
+    "pec_toy": {"category": "synthetic", "description": "Single-qubit depolarizing noise (4% per Hadamard layer), Pauli-frame simulation with a known noise model."},
     "mixed": {"category": "synthetic", "description": "Gate-dominated profile for the circuit, same for the lab, circuit-level depolarizing for the memory."},
 }
 
@@ -847,7 +849,9 @@ NOISE_MODELS = {
 
 REGRET_MSE_FLOOR = 1e-6  # MSE below this is numerically indistinguishable from zero for the budgets used here
 
-BUILDERS = {"experiment": build_experiment_mission, "repetition": build_repetition_mission, "detection": build_detection_mission,
+from .extension_missions import build_choice_mission  # noqa: E402
+
+BUILDERS = {"choice": build_choice_mission, "experiment": build_experiment_mission, "repetition": build_repetition_mission, "detection": build_detection_mission,
             "diagnosis": build_diagnosis_mission, "mitigation": build_mitigation_mission, "decoding": build_decoding_mission,
             "distance": build_distance_mission, "optimization": build_optimization_mission, "drift": build_drift_mission,
             "joint": build_joint_mission, "integrated": build_integrated_mission}

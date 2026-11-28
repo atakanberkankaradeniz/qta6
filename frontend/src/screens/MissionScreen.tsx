@@ -2,6 +2,7 @@ import { useState } from "react";
 import type React from "react";
 import { Icon } from "../art";
 import { ConfirmDialog, Dialog, ResourceBar } from "../components/common";
+import { ChoiceWorkspace } from "../components/ChoiceWorkspace";
 import { DecoderWorkspace } from "../components/DecoderWorkspace";
 import { DetectionWorkspace } from "../components/DetectionWorkspace";
 import { FinalMission } from "../components/FinalMission";
@@ -17,7 +18,7 @@ import { Difficulty } from "./MapScreen";
 const WORKSPACES: Record<string, () => React.ReactElement> = {
   experiment: ExperimentWorkspace, repetition: RepetitionWorkspace, detection: DetectionWorkspace, optimization: OptimizationWorkspace,
   diagnosis: DiagnosisWorkspace, mitigation: MitigationWorkspace, decoding: DecoderWorkspace, distance: DistanceWorkspace,
-  drift: DriftWorkspace, joint: JointWorkspace, integrated: FinalMission,
+  drift: DriftWorkspace, joint: JointWorkspace, integrated: FinalMission, choice: ChoiceWorkspace,
 };
 
 export function MissionScreen() {

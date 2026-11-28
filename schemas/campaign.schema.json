@@ -23,7 +23,7 @@
       "properties": {
         "difficulty": {"enum": ["beginner", "intermediate", "advanced"]},
         "pillar": {"enum": ["tutorial", "detection", "mitigation", "correction", "optimization", "integrated"]},
-        "kind": {"enum": ["experiment", "repetition", "detection", "diagnosis", "mitigation", "decoding", "distance", "optimization", "drift", "joint", "integrated"]},
+        "kind": {"enum": ["experiment", "repetition", "detection", "diagnosis", "mitigation", "decoding", "distance", "optimization", "drift", "joint", "integrated", "choice"]},
         "noise": {"type": "object", "required": ["profile", "category", "description", "provenance"],
                   "properties": {"category": {"enum": ["synthetic", "literature-inspired", "analytically derived", "hardware-calibrated"]}}},
         "resources": {"type": "object", "required": ["credits", "caps"]},
