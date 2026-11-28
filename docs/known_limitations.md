@@ -22,7 +22,6 @@ Honest list of what QTA6 does **not** do or does only partially (updated for Pha
 * Accessibility: axe-core reports 0 violations on 32 screen scans, 11 scripted keyboard checks pass, layout is overflow-free on four viewports — **this is not formal WCAG conformance**; no screen-reader, switch, voice-control or physical-device testing was done (`accessibility_audit.md` §5).
 
 ## Engineering and deployment
-* **GitHub Pages is not deployed**: the repository needs a one-time admin setting (see `deployment.md`); the build was verified under a sub-path only.
 * Chromium only (Playwright); Firefox/Safari untested. No service worker (not an installable PWA). Unused `.woff` font fallbacks (142 kB) ship in `dist/`.
 * Python 3.12 only; Windows/macOS untested. The extended benchmark profile was not run. No load testing of the API.
 * The license of the project is **not chosen yet** (`asset_manifest.md`).

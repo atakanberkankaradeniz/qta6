@@ -23,28 +23,27 @@ Nothing about the team (name, leader, e-mail, members, contributions) was invent
 
 | Option | Link | Status on 28 Nov 2026 |
 |---|---|---|
-| **A — live playable game** | `https://mnoxu.github.io/qta6/` | **Does not exist yet.** GitHub Pages is not enabled for the repository (`has_pages: false`), and an assistant session cannot enable it (repository-settings writes are refused). Needs one owner action, §3. |
+| **A — live playable game** | `https://mnoxu.github.io/qta6/` | **Live and verified** (HTTP 200; the game loads and the Quick Demo starts in Chromium with 0 page errors). Redeployed automatically on every push to `main`. |
 | **C — executed notebook** | `https://github.com/mnoxu/qta6/blob/main/notebooks/qta6_scientific_demo.ipynb` | **Verified**: HTTP 200 without login, renders on GitHub with stored outputs; executed from start to finish in a clean clone (see `docs/phase5_release_validation.md`) and in CI. |
 | B — recorded gameplay | `https://github.com/mnoxu/qta6/blob/main/submission/demo/QTA6_demo.mp4` | Exists and loads (HTTP 200); a real 1 min 44 s caption-annotated screen recording of the game (scripted, silent). Not hosted on a video platform; do not present it as a human playthrough. |
 
 **Rule — enter exactly one of these:**
 
-1. If you have done §3 **and** `https://mnoxu.github.io/qta6/` opens the game in a private/incognito window and the Quick Demo can be started → enter **Option A** (the judges can play, which is the strongest option for technical execution and presentation).
+1. Open `https://mnoxu.github.io/qta6/` in a private/incognito window; if the Quick Demo can be started → enter **Option A** (the judges can play, which is the strongest option for technical execution and presentation).
 2. Otherwise enter **Option C, the notebook link**. It is verified today and satisfies the form's "working notebook" field and the event rule "a short demo or runnable notebook".
 
 Whichever you choose, the game itself is also playable from the **release archive** (§5) and from the README's two-command local run; mention it in the repository README (already done), not in the form.
 
-## 3. The one owner action that enables the live game (≈ 2 minutes)
+## 3. Live game (done)
 
-1. On GitHub: repository **Settings → Pages → Build and deployment → Source: "GitHub Actions"**.
-2. **Actions → "Deploy static game (GitHub Pages)" → Run workflow** (branch `main`). It builds, type-checks, tests and publishes only the validated build. (Optionally also set the repository variable `PAGES_ENABLED=true` so that every push redeploys.)
-3. Wait for the green run, then check from any machine:
-   ```bash
-   curl -sI https://mnoxu.github.io/qta6/ | head -1        # expect: HTTP/2 200
-   curl -s  https://mnoxu.github.io/qta6/data/campaign.json | head -c 120
-   ```
-   and open the URL in a private window: the opening (four physicist posters, about 11 s) plays, **Quick Demo** starts, a mission can be played, mathematics is typeset.
-4. If anything fails, do not spend the last hours on it: use Option C.
+GitHub Pages is enabled on `mnoxu/qta6` with the "GitHub Actions" source, and `.github/workflows/pages.yml` builds, type-checks, tests and publishes the game on every push to `main`. Check from any machine:
+
+```bash
+curl -sI https://mnoxu.github.io/qta6/ | head -1        # expect: HTTP/2 200
+curl -s  https://mnoxu.github.io/qta6/data/campaign.json | head -c 120
+```
+
+If a deploy ever fails, use Option C.
 
 **The repository must stay public** (event rule). Do not change its visibility. A project licence has **not** been chosen (the terms say a public repository is published under whatever licence the team applies); choosing one is the team's decision — see `docs/known_limitations.md`.
 

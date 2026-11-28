@@ -1,6 +1,6 @@
 # Deployment (GitHub Pages)
 
-Target URL: **https://mnoxu.github.io/qta6/** — **status: NOT DEPLOYED (blocked on one manual repository setting).** The build is ready and was verified under a sub-path; no public URL has been opened, so no demo link is claimed.
+Target URL: **https://mnoxu.github.io/qta6/** — **status: DEPLOYED** (28 Nov 2026). Pages source is "GitHub Actions"; `pages.yml` rebuilds, tests and redeploys on every push to `main`. Checked after the first deploy: HTTP 200 for the page and `data/campaign.json`, and in headless Chromium the game loads and the Quick Demo opens with 0 page errors and 0 failed requests.
 
 ## What is prepared
 
@@ -13,17 +13,15 @@ Target URL: **https://mnoxu.github.io/qta6/** — **status: NOT DEPLOYED (blocke
 * **Workflows** — `.github/workflows/ci.yml` (Python tests + smoke benchmark + schema-validated export; frontend type check + tests + build; **browser** job with all Playwright audits) is separate from `.github/workflows/pages.yml`, which type-checks, tests, builds, verifies
   `dist/data/campaign.json`, and publishes **only that validated build**.
 
-## Why it is not deployed
+## How it was enabled
 
-`gh api repos/mnoxu/qta6` reports `has_pages: false`. The session's GitHub proxy returns *"Access to this GitHub API path is not permitted"* for `repos/{owner}/{repo}/pages`, so Pages cannot be enabled from here, and the workflow's
-`actions/configure-pages` step cannot enable it with the default token either. To avoid red runs on every push, the automatic trigger in `pages.yml` is skipped unless the repository variable `PAGES_ENABLED` is `true`.
+Pages was switched to the GitHub Actions source once, from a terminal with the owner's GitHub CLI login:
 
-## Exact steps for the repository owner
+```bash
+gh api -X POST repos/mnoxu/qta6/pages -f build_type=workflow
+```
 
-1. GitHub → **Settings → Pages → Build and deployment → Source: "GitHub Actions"**.
-2. (Optional, for automatic deploys on every push to `main`) **Settings → Secrets and variables → Actions → Variables → New repository variable**: `PAGES_ENABLED` = `true`.
-3. Run once: **Actions → "Deploy static game (GitHub Pages)" → Run workflow** (branch `main`). The `deploy` job prints the URL.
-4. Open `https://mnoxu.github.io/qta6/`, play A1, and reload to confirm. Only then add the link to the README.
+(equivalently: Settings → Pages → Build and deployment → Source: "GitHub Actions"). There is no `PAGES_ENABLED` gate any more: every push to `main` deploys.
 
 ## Local equivalents
 
