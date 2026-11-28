@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Stars } from "../components/Progress";
+import { starsFor } from "../progression";
 import { Icon } from "../art";
 import { ConfirmDialog } from "../components/common";
 import { DEMO_STEPS, type Json } from "../engine";
@@ -42,7 +44,7 @@ export function DemoHub() {
             <li key={s.id}>
               <button className={`mission-btn ${rec ? "done" : ""} ${next?.id === s.id ? "current" : ""}`} data-mission={s.id} onClick={() => start(s.id)}>
                 <span><strong>{i + 1}. {m.title}</strong> <span className="muted small">({s.id})</span><br /><span className="muted small">{s.concept}</span></span>
-                <span className="mission-state"><Difficulty d={m.difficulty} /><br /><span className="small">{rec ? <span className="ok"><Icon name="check" /> done · best {rec.best_score}</span> : "not played"}</span></span>
+                <span className="mission-state"><Difficulty d={m.difficulty} /><br /><span className="small">{rec ? <span className="ok"><Stars n={starsFor(rec.best_score)} /> done · best {rec.best_score}</span> : "not played"}</span></span>
               </button>
             </li>
           );

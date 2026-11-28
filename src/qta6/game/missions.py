@@ -303,8 +303,9 @@ MISSIONS: list[dict] = [
         "mitigation": {"task": {"n": 3, "depth": 2, "seed": 4}, "profile": "gate_dominated", "target_ratio": 0.5},
         "total_shots": 12000, "cap_ancilla": 3}),
     # ------------------------------------------------------------------ Nexus Central (integrated)
-    _m("N1", "nexus_central", 1, "City-Wide Blackout", "advanced", "integrated", "integrated",
-       "Three systems fail at once: a core circuit (detection), a sensor lab (mitigation) and a logical memory (correction). One budget, three scientific goals.",
+    _m("N1", "nexus_central", 1, "Quantum Meltdown", "advanced", "integrated", "integrated",
+       "Final operation. The central processor is melting down on three fronts at once: its core circuit (detection), its sensor lab (mitigation) and its "
+       "logical memory (correction). Diagnose, choose the protection, execute once and verify. One budget, three scientific goals.",
        "Allocate qubits, shots, rounds and credits across detection, mitigation and correction; each task keeps its own metric. N1 judges three "
        "separate scientific tasks that share one budget: it does not apply detection, mitigation and correction one after another to the same "
        "circuit, which would be a research extension that has not been designed or validated here.",

@@ -52,6 +52,18 @@ export function FinalMission() {
             <div className="metrics">
               <Metric label="shared shot budget" value={ui.caps.shots} /><Metric label="physical qubit cap" value={ui.caps.qubits} /><Metric label="quantum credits (fictional)" value={mission!.resources.credits} /><Metric label="ancilla cap (detection)" value={ui.caps.ancillas} />
             </div>
+            <h4>Diagnosis: every subsystem fails without protection</h4>
+            <ul className="conds diagnosis">
+              {(() => {
+                const cfg = mission!.config_public as Json, un = ui.detection_options["0|none"], small = ui.correction_rows[String(Math.min(...ui.distances))];
+                return [
+                  [`Core circuit: unprotected fidelity ${un ? un.fidelity.toFixed(3) : "n/a"}, target ${cfg.detection.min_fidelity}`, un && un.fidelity >= cfg.detection.min_fidelity],
+                  [`Sensor lab: without mitigation the error stays at 1.00x its own MSE, target ${cfg.mitigation.target_ratio}x`, false],
+                  [`Logical memory: the smallest code (d = ${small?.d}) fails with up to ${small ? (100 * small.wilson95[1]).toFixed(2) : "n/a"} %, target ${(100 * cfg.correction.target_pl).toFixed(1)} %`, small && small.wilson95[1] <= cfg.correction.target_pl],
+                ].map(([t, ok]) => <li key={String(t)} className={ok ? "ok" : "bad"}><Icon name={ok ? "check" : "cross"} label={ok ? "within target" : "failing"} /> <span>{t}</span></li>);
+              })()}
+            </ul>
+            <p className="muted small">These are the engine's own numbers for the unprotected systems (exact density matrix, repeated trials, Stim + PyMatching), not a scripted alarm.</p>
             <h4>Subsystem 1 hardware: the core circuit</h4>
             <CircuitView gates={ui.payload_gates} nData={ui.n} />
             <p className="muted small">{dkeys.length} sentinel layouts, {ui.mitigation_options.length} mitigation strategies × {ui.mitigation_totals.length} shot allocations and {ui.distances.length} code distances make {Object.keys(mission!.outcomes).length} plans. Each was simulated ahead of time, so the result you get is the real outcome of the plan you choose.</p>

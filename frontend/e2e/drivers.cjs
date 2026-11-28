@@ -139,7 +139,7 @@ const drivers = {
     await page.getByRole("button", { name: /Continue/ }).click(); // execute and restore
     await page.getByRole("button", { name: /Execute and restore the network/ }).click();
     await page.getByRole("dialog", { name: /Execute this plan/ }).getByRole("button", { name: "Execute", exact: true }).click();
-    await page.getByText(/Stage 6 — Execute and restore/).waitFor();
+    await page.getByText(/Stage 6 — Execute and verify/).waitFor();
     await page.getByText(/Network status/).first().waitFor();
     await finishMission(page, m, ctx);
   },

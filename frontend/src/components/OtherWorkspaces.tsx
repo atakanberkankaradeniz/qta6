@@ -2,7 +2,8 @@ import { useState } from "react";
 import type { Json } from "../engine";
 import { Icon } from "../art";
 import { useGame } from "../store";
-import { BarList } from "./charts";
+import { BarList, LineChart } from "./charts";
+import { BlochSphere } from "./Bloch";
 import { CircuitView } from "./CircuitView";
 import { DetectionWorkspace } from "./DetectionWorkspace";
 import { Details, Metric, OneLine, Panel, ProvenanceBadge, ResultPanel, f3 } from "./common";
@@ -33,13 +34,31 @@ export function ExperimentWorkspace() {
           <p className="muted small">{left} shots left in this mission. Each press runs a fresh simulated measurement (run {runIdx + 1} of {ui.runs} for this setting) — the results were generated ahead of time with independent random seeds.</p>
           <button className="primary" disabled={state !== "strategy_configuration" || shots > left} onClick={() => run(key)}><Icon name="play" /> Measure</button>
         </Panel>
+        <Panel title="Quantum state">
+            {ui.mode !== "bell" && !out && <BlochSphere ideal={ui.mode === "bitflip" ? { x: 0, y: 0, z: 1, label: "|0⟩" } : { x: 1, y: 0, z: 0, label: "|+⟩" }} title="Bloch sphere: the ideal state; measure to see what the noise did" />}
+            {ui.mode !== "bell" && out && (() => {
+              // what the measurement fixes: <Z> (bit-flip mission reports P(1), so <Z> = 1 - 2 P(1)) or the measured basis' component
+              const zFromP1 = ui.mode === "bitflip";
+              const value = zFromP1 ? 1 - 2 * out.estimate.value : out.estimate.value;
+              const sigma = zFromP1 ? 2 * out.estimate.stderr : out.estimate.stderr;
+              const axis = (out.basis === "X" ? "x" : "z") as "x" | "z";
+              const ideal = ui.mode === "bitflip" ? { x: 0, y: 0, z: 1, label: "|0⟩" } : { x: 1, y: 0, z: 0, label: "|+⟩" };
+              return <BlochSphere ideal={ideal} measured={{ axis, value, sigma }} title={`Bloch sphere: ideal state ${ideal.label}; measured ${axis.toUpperCase()} component ${value.toFixed(3)} plus or minus ${(2 * sigma).toFixed(3)}`} />;
+            })()}
+            {history.length > 1 && (
+              <LineChart xLabel="shots in the run" yLabel="95% uncertainty (±)" logX logY
+                series={[...new Set(history.map((h) => h.outcome.basis as string))].map((b) => ({ name: `basis ${b}`, pts: history.filter((h) => h.outcome.basis === b).map((h) => [h.outcome.shots, h.outcome.estimate.ci95_halfwidth ?? 1.96 * h.outcome.estimate.stderr] as [number, number]).sort((p, q) => p[0] - q[0]) }))}
+                threshold={ui.mode === "bitflip" ? { y: mission!.config_public.tolerance, label: `target ±${mission!.config_public.tolerance}` } : undefined} />
+            )}
+            {ui.mode === "bell" && <p className="small">Two entangled qubits have no single Bloch vector: their correlations ⟨ZZ⟩, ⟨XX⟩ and ⟨YY⟩ are what you measure.</p>}
+        </Panel>
       </div>
       <div>
         {out ? (
           <Panel title="Measured counts (Qiskit Aer)" accent="cyan">
             <svg viewBox="0 0 360 150" width="100%" style={{ maxWidth: 480 }} role="img" aria-label={`Measurement histogram: ${Object.entries(out.counts).map(([k, v]) => `${k}: ${v}`).join(", ")}`}>
               {Object.entries<number>(out.counts).sort().map(([k, v], i) => (
-                <g key={k}><rect x={30 + i * 70} y={115 - (v / maxC) * 90} width={50} height={(v / maxC) * 90} fill="#FF2D95" />
+                <g key={`${k}-${history.length}`}><rect className="bar-grow" x={30 + i * 70} y={115 - (v / maxC) * 90} width={50} height={(v / maxC) * 90} fill="#FF2D95" />
                   <text x={55 + i * 70} y={132} textAnchor="middle" fontSize={12} fill="#F1F5F9" fontFamily="JetBrains Mono, monospace">{k}</text>
                   <text x={55 + i * 70} y={109 - (v / maxC) * 90} textAnchor="middle" fontSize={11} fill="#F1F5F9" fontFamily="JetBrains Mono, monospace">{v}</text></g>))}
               <text x={4} y={146} fontSize={10} fill="#B4BBDD">outcome (bitstring) → number of shots</text>
@@ -70,8 +89,17 @@ export function RepetitionWorkspace() {
             <div key={i.id} className="panel" style={{ margin: "8px 0" }}>
               <strong>Message {i.id.slice(1)}</strong> {i.required ? "" : <span className="chip">bonus</span>} {solved[i.id] && <span className="ok"><Icon name="check" /> recovered</span>}
               <div className="row">
-                <svg viewBox="0 0 260 64" width="260" role="img" aria-label={`Three data qubits and two parity checks; syndrome ${i.syndrome.join("")}`}>
-                  {[0, 1, 2].map((q) => <g key={q}><circle cx={40 + q * 90} cy={40} r={15} fill="#141a38" stroke="#8B5CF6" strokeWidth={2} /><text x={40 + q * 90} y={44} textAnchor="middle" fontSize={11} fill="#F1F5F9" fontFamily="JetBrains Mono, monospace">q{q}</text></g>)}
+                <svg viewBox="0 0 260 64" width="260" role="group" aria-label={`Error Hunter: three data qubits and two parity checks; syndrome ${i.syndrome.join("")}. Select a qubit to apply X to it.`}>
+                  {[0, 1, 2].map((q) => {
+                    const hit = out && out.instance === i.id && out.injected_error === `X${q}`;
+                    return (
+                      <g key={q} role="button" tabIndex={state === "strategy_configuration" ? 0 : -1} className="edge-target" aria-label={`apply X to q${q} of message ${i.id.slice(1)}`}
+                         onClick={() => state === "strategy_configuration" && run(`${i.id}|${q}`)} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && state === "strategy_configuration") { e.preventDefault(); run(`${i.id}|${q}`); } }}>
+                        <circle cx={40 + q * 90} cy={40} r={22} fill="transparent" />
+                        <circle cx={40 + q * 90} cy={40} r={15} fill={hit ? "#FF2D95" : "#141a38"} stroke={hit ? "#FFC857" : "#8B5CF6"} strokeWidth={2} className={hit ? "pulse-dot" : undefined} />
+                        <text x={40 + q * 90} y={44} textAnchor="middle" fontSize={11} fill="#F1F5F9" fontFamily="JetBrains Mono, monospace">q{q}</text>
+                      </g>);
+                  })}
                   {[0, 1].map((c) => <g key={c}><rect x={72 + c * 90} y={4} width={28} height={18} rx={3} fill={i.syndrome[c] ? "#FF2D95" : "#0e2a33"} stroke="#00E5FF" /><text x={86 + c * 90} y={17} textAnchor="middle" fontSize={11} fill={i.syndrome[c] ? "#12081f" : "#F1F5F9"} fontWeight={700}>{i.syndrome[c] ? "1 !" : "0"}</text></g>)}
                 </svg>
                 <span className="muted small"><ScientificText text={String.raw`syndrome $(Z_0Z_1,\,Z_1Z_2)=(${i.syndrome.join(",")})$`} /></span>

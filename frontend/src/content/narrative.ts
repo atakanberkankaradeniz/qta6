@@ -60,7 +60,7 @@ export const DISTRICT_ART: Record<string, DistrictArt> = {
 
 export const WORLD = {
   city: "Quantum City",
-  prologue: "Quantum City runs on a distributed network of experimental quantum processors. Tonight the network shows nonsense: corrupted readings, faults nobody can locate, memories that decay. Six districts. One failing quantum network. You are the engineer who has to understand why — and fix it with the budget you are given.",
+  prologue: "Quantum Crisis. You are a quantum systems engineer at the research centre that runs Quantum City's experimental quantum processors. Errors, faulty measurements and decoherence are spreading through the machines, and the large central processor at Nexus Central is heading for a meltdown. Start with single measurements, take over ever larger systems, and save the central processor. Quantum City runs on a distributed network of experimental quantum processors. Tonight the network shows nonsense: corrupted readings, faults nobody can locate, memories that decay. Six districts. One failing quantum network. You are the engineer who has to understand why — and fix it with the budget you are given.",
   disclaimer: "QTA6 is a work of science fiction. No contemporary quantum computer operates a city's infrastructure. The characters, places and events are fictional; the noise models are synthetic game scenarios and are not measurements of any real device; every number you see comes from a simulation run by the project's scientific engine.",
   broadcast: ["QUANTUM NETWORK OFFLINE", "Six districts. One failing quantum network."],
 };
@@ -107,14 +107,54 @@ export const MISSION_NARRATIVE: Record<string, MissionNarrative> = {
   N1: N("tessaly", "Nexus Central. City-wide blackout in progress.", "Detection, mitigation, error correction — one shared budget and one execution. Plan carefully.", "The network is restored. The numbers behind it are real; study them.", "The network is only partly restored. Review which subsystem fell short and try again.", "Each subsystem is scored by its own metric; the shared budget is what couples them."),
 };
 
+/** The operational goal of every mission, in one line (shown in the briefing and the mission header). */
+export const OPERATION: Record<string, string> = {
+  A1: "Calibrate the street-light controller: know how often its qubit flips.",
+  A2: "Find the lab qubit's hidden phase leak before it corrupts a run.",
+  A3: "Locate the broken correlation in the entanglement link.",
+  A4: "Recover three damaged messages from the repetition store.",
+  A5: "Bring the Academy's entanglement source back online: three Bell states on demand.",
+  A6: "Keep the Academy's memory qubit coherent long enough for the next computation.",
+  D1: "Guard the Neon Labs core circuit with sentinels that catch faults.",
+  D2: "Protect the core with as few ancillas as the target allows.",
+  D3: "Trace an alarm back to every fault location that could have caused it.",
+  D4: "Keep the sentinels valid now that T gates are in the circuit.",
+  D5: "Decide whether protecting a shallow circuit helps at all today.",
+  D6: "Deliver the fidelity contract inside a three-ancilla budget.",
+  M1: "Un-bias the bay's measurement stations with a readout calibration.",
+  M2: "Split one shot budget between calibration and signal.",
+  M3: "Remove the gate-noise bias by extrapolating to zero noise.",
+  M4: "Choose an estimator the small shot budget can actually afford.",
+  M5: "Spend a pilot wisely so the remaining shots go where the variance is.",
+  M6: "Hit the bay's precision contract with readout, ZNE and allocation combined.",
+  M7: "Stop the control line's tiny over-rotations from piling up.",
+  M8: "Cancel the sensor circuit's noise exactly - if the budget pays for it.",
+  C1: "Restore the test rack's repetition-code memory.",
+  C2: "Read the surface-code lattice: reproduce an alarm pattern.",
+  C3: "Decode the Core's surface-code memory and keep the logical qubit.",
+  C4: "Handle a lone defect by sending it to a boundary.",
+  C5: "Avoid the correction that silences every alarm and still flips the qubit.",
+  C6: "Size the memory: the smallest code that meets the failure contract.",
+  C7: "Decode in space and time when measurements themselves can lie.",
+  C8: "Audit the decoder everyone relies on against your own correction.",
+  C9: "Install the memory controller's decoder: accurate enough, cheap enough.",
+  C10: "Decide an ambiguous syndrome by the class of errors, not the single lightest one.",
+  C11: "Buy the noise knowledge that lets the decoder use correlations.",
+  O1: "Protect the harbour circuit with only two spare qubits.",
+  O2: "Run on a drifted device: trust old numbers, recalibrate, or play safe.",
+  O3: "Pick a protection plan nothing else beats on every axis.",
+  O4: "Serve two systems from one shared budget.",
+  N1: "Stop the central processor's meltdown: diagnose, protect, verify - in one execution.",
+};
+
 export interface N1Stage { id: string; title: string; text: string }
 export const N1_STAGES: N1Stage[] = [
-  { id: "alert", title: "Inspect the crisis", text: "Quantum network instability is spreading from the downtown tower. Look at the hardware and the shared budget before you commit anything." },
-  { id: "detect", title: "Choose detection", text: "Pick how many sentinels guard the first subsystem and on which qubits. More sentinels raise fidelity and lower acceptance." },
-  { id: "mitigate", title: "Choose mitigation", text: "Pick a mitigation strategy and a shot allocation for the estimation task. It must fit what detection leaves over." },
-  { id: "correct", title: "Choose correction", text: "Pick the surface-code distance that protects the logical memory within the qubit budget." },
-  { id: "review", title: "Review resources", text: "Check the whole plan against the shared budget. Nothing is spent until you execute." },
-  { id: "outcome", title: "Execute and restore", text: "One execution per budget. Each subsystem is then judged separately against its own scientific target." },
+  { id: "alert", title: "Diagnose the meltdown", text: "The central processor is failing on three fronts at once. Read the diagnosis: every subsystem misses its target without protection. Then look at the shared budget before you commit anything." },
+  { id: "detect", title: "Detect: place sentinels", text: "Pick how many sentinels guard the core circuit and on which qubits. More sentinels raise fidelity and lower acceptance." },
+  { id: "mitigate", title: "Mitigate: fix the estimate", text: "Pick a mitigation strategy and a shot allocation for the sensor lab. It must fit what detection leaves over." },
+  { id: "correct", title: "Correct: protect the memory", text: "Pick the surface-code distance that protects the logical memory within the qubit budget." },
+  { id: "review", title: "Review the plan", text: "Check the whole plan against the shared budget. Nothing is spent until you execute." },
+  { id: "outcome", title: "Execute and verify", text: "One execution per budget. Each subsystem is then verified separately against its own scientific target." },
 ];
 
 export const ENDINGS = {

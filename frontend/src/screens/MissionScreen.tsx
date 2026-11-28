@@ -14,6 +14,7 @@ import { ScientificText } from "../math";
 import { useSettings } from "../settings";
 import { useGame } from "../store";
 import { useUi } from "../ui";
+import { ChallengeTimer, ProcessorHealth } from "../components/Progress";
 import { Difficulty } from "./MapScreen";
 
 const WORKSPACES: Record<string, () => React.ReactElement> = {
@@ -23,7 +24,7 @@ const WORKSPACES: Record<string, () => React.ReactElement> = {
 };
 
 export function MissionScreen() {
-  const { mission, restart, leaveMission, notice, state, history, solved, progress, data, mode } = useGame();
+  const { mission, restart, leaveMission, notice, state, history, solved, progress, data, mode, noteHint } = useGame();
   const { open } = useUi();
   const { sfx } = useSettings();
   const [help, setHelp] = useState(false);
@@ -48,16 +49,17 @@ export function MissionScreen() {
           {total ? <span className="chip" aria-label={`${Object.values(solved).filter(Boolean).length} of ${total} instances solved`}>solved {Object.values(solved).filter(Boolean).length}/{total}</span> : null}
           <span className="sr-only" role="status">{state.replace(/_/g, " ")}</span>
           {mode === "demo" && <span className="chip hot">Quick Demo</span>}
+          <ChallengeTimer />
           {mission.variant && mission.variant.of > 1 && <span className="chip" title={`Scenario: ${mission.variant.label}. Every scenario is built by the engine and checked automatically (solvable, a winning plan fits the budget, the lesson shows). Restart deals the next one.`}>scenario {mission.variant.index + 1}/{mission.variant.of}{mission.variant.index ? `: ${mission.variant.label}` : ""}</span>}
           <div className="tools">
-            <button className="small" onClick={() => setHelp(true)} aria-label="Hint and rules for this mission"><Icon name="help" /> Hint</button>
+            <button className="small" onClick={() => { setHelp(true); noteHint(); }} aria-label="Hint and rules for this mission"><Icon name="help" /> Hint</button>
             <button className="small" onClick={() => open("settings")} aria-label="Open settings"><Icon name="settings" /></button>
             <button className="small" onClick={askRestart}><Icon name="reset" /> Restart</button>
             <button className="small" onClick={askExit}><Icon name="exit" /> Exit</button>
           </div>
           <div className="objective"><Icon name="star" /> Objective: {mission.success_conditions.map((c: string, i: number) => <span key={c}>{i > 0 && " · "}<ScientificText text={c} /></span>)}</div>
         </div>
-        <ResourceBar />
+        <div className="hud-bars"><ResourceBar /><div className="res"><ProcessorHealth /></div></div>
       </section>
       <div aria-live="assertive">{notice && <p className="notice" role="alert">{notice}</p>}</div>
       {W ? <W /> : <p className="notice">No workspace for mission kind “{mission.kind}”.</p>}

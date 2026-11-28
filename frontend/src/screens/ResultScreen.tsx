@@ -7,6 +7,7 @@ import type { Json } from "../engine";
 import { useSettings } from "../settings";
 import { useGame } from "../store";
 import { RestorationBoard } from "../components/RestorationBoard";
+import { PerformanceSummary } from "../components/Progress";
 import { nextObjective } from "./MapScreen";
 
 /** Evidence-based, kind-specific comparison lines drawn only from the executed result and its mission reference. */
@@ -90,6 +91,7 @@ export function ResultScreen({ success }: { success: boolean }) {
       {integrated && <RestorationBoard last={last} />}
       {integrated && <p className="panel" style={{ marginTop: 12 }}>{success ? ENDINGS.success : partial ? ENDINGS.partial : ENDINGS.failure}</p>}
       <Panel title="Result" accent={success ? "success" : "warning"}>
+        <PerformanceSummary success={success} />
         <GradeLine outcome={last} />
         <Conditions items={last.conditions} />
         <FailureReport outcome={last} />

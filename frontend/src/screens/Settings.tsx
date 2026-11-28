@@ -56,6 +56,8 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
       <Panel title="Opening sequence">
         <div className="row"><button onClick={() => { onClose(); playIntro(); }}><Icon name="play" /> Replay opening</button>
           <label className="radio"><input type="checkbox" checked={settings.introAuto === "skip"} onChange={(e) => update({ introAuto: e.target.checked ? "skip" : "ask" })} /> Always skip the intro</label></div>
+        <div className="ctl"><label className="radio"><input type="checkbox" checked={settings.challenge} onChange={(e) => update({ challenge: e.target.checked })} /> Challenge mode: show a timer and a par time in every mission</label>
+          <p className="small muted">Optional. It never changes a result or a success condition; finishing under par earns a badge and a little XP. The normal mode has no time pressure.</p></div>
         <p className="muted small">The intro plays at most once per browser session.</p>
       </Panel>
       <Panel title="Campaign">

@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SynthAudio, type MusicStart, type SfxName, type TrackId } from "./audio/synth";
 
-export interface Settings { master: number; music: number; sfx: number; ambience: number; muted: boolean; motion: "system" | "reduced" | "full"; text: "normal" | "large"; introAuto: "ask" | "skip" }
-export const DEFAULT_SETTINGS: Settings = { master: 0.8, music: 0.8, sfx: 0.8, ambience: 0.8, muted: true, motion: "system", text: "normal", introAuto: "ask" };
+export interface Settings { master: number; music: number; sfx: number; ambience: number; muted: boolean; motion: "system" | "reduced" | "full"; text: "normal" | "large"; introAuto: "ask" | "skip"; challenge: boolean }
+export const DEFAULT_SETTINGS: Settings = { master: 0.8, music: 0.8, sfx: 0.8, ambience: 0.8, muted: true, motion: "system", text: "normal", introAuto: "ask", challenge: false };
 const KEY = "qta6.settings";
 const INTRO_KEY = "qta6.intro.seen";
 
@@ -13,7 +13,7 @@ export function validateSettings(raw: unknown): Settings {
     master: num(r.master, DEFAULT_SETTINGS.master), music: num(r.music, DEFAULT_SETTINGS.music), sfx: num(r.sfx, DEFAULT_SETTINGS.sfx), ambience: num(r.ambience, DEFAULT_SETTINGS.ambience),
     muted: typeof r.muted === "boolean" ? r.muted : DEFAULT_SETTINGS.muted,
     motion: r.motion === "reduced" || r.motion === "full" ? r.motion : "system", text: r.text === "large" ? "large" : "normal",
-    introAuto: r.introAuto === "skip" ? "skip" : "ask",
+    introAuto: r.introAuto === "skip" ? "skip" : "ask", challenge: r.challenge === true,
   };
 }
 const store = (): Storage | null => { try { const s = window.localStorage; s.getItem(KEY); return s; } catch { return null; } };

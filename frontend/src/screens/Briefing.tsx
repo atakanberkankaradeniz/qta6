@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { DistrictScene, Icon, Portrait } from "../art";
 import { Details, Panel, ProvenanceBadge, ResourceBar } from "../components/common";
-import { DISTRICT_ART, HOW_TO, KIND_MATH, MISSION_NARRATIVE, speaker } from "../content/narrative";
+import { DISTRICT_ART, HOW_TO, KIND_MATH, MISSION_NARRATIVE, speaker, OPERATION } from "../content/narrative";
 import { ScientificText } from "../math";
 import { useSettings } from "../settings";
 import { useGame } from "../store";
@@ -37,6 +37,7 @@ export function Briefing() {
                 <div className="speech" role="region" aria-label={`${who.name} speaking`}>
                   <div className="who">{who.name} <span className="role">— {who.title}</span></div>
                   <p>{nar ? nar.scenario : mission.story}</p>
+                  {OPERATION[mission.id] && <p className="operation"><strong>Operation:</strong> {OPERATION[mission.id]}</p>}
                   {more && nar && <p>{nar.brief}</p>}
                   <div className="row tight">
                     {!more && nar && <button className="small" onClick={() => { sfx("tick"); setMore(true); }}>More ›</button>}

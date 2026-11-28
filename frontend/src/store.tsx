@@ -42,6 +42,11 @@ interface Ctx {
   submitCorrection: (instanceId: string, chosen: number[]) => Json | null;
   submitDiagnosis: (selected: string[]) => Json | null;
   submitCircuit: (instanceId: string, gates: Gate[]) => Json | null;
+  /** Hints opened in this attempt (the performance summary counts them; they never change a result). */
+  hintsUsed: number;
+  noteHint: () => void;
+  /** When the current attempt's workspace opened (challenge timer). */
+  attemptStartedAt: number | null;
   continuePlaying: () => void;
   finish: () => void;
   restart: () => void;
@@ -97,6 +102,8 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
   const [solved, setSolved] = useState<Record<string, boolean>>({});
   const [notice, setNotice] = useState<string | null>(null);
   const [lastSpend, setLastSpend] = useState<Ctx["lastSpend"]>(null);
+  const [hintsUsed, setHintsUsed] = useState(0);
+  const [attemptStartedAt, setAttemptStartedAt] = useState<number | null>(null);
 
   // Synchronous mirrors of the authoritative game state. React state updates are batched, so two calls in the same tick
   // (double click, key repeat, an animation callback firing twice) would otherwise both read the stale snapshot and
@@ -194,6 +201,7 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
   const isOpen = (m: Json) => (modeRef.current === "demo" ? DEMO_IDS.includes(m.id) : isUnlocked(campaignProgress, m));
 
   const resetAttempt = (m: Json | null) => {
+    setHintsUsed(0); setAttemptStartedAt(null);
     setW(m ? newWallet(m) : null); setHistory([]); setLast(null); setSolvedBoth({}); setNotice(null); setLastSpend(null); nRef.current = 0;
   };
 
@@ -208,7 +216,8 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
     const played = scenario(m, scenarioFor(m, done));
     missionRef.current = played; setMission(played); resetAttempt(played);
   };
-  const begin = () => { if (walletRef.current) go("strategy_configuration"); };
+  const begin = () => { if (walletRef.current) { go("strategy_configuration"); setAttemptStartedAt(Date.now()); } };
+  const noteHint = () => setHintsUsed((n) => n + 1);
 
   const reject = (msg: string): null => { setNotice(msg); sfx("invalid"); return null; };
 
@@ -353,6 +362,7 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
     const m = modeRef.current === "demo" || scenarioCount(base) < 2 ? cur : scenario(base, ((scenarioRef.current[cur.id] ?? 0) + 1) % scenarioCount(base));
     missionRef.current = m; setMission(m);
     resetAttempt(m);
+    setAttemptStartedAt(Date.now());
     const st = stateRef.current;
     if (st === "mission_success" || st === "mission_failure" || st === "scientific_analysis") setS("strategy_configuration");
   };
@@ -385,8 +395,8 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
 
   const value = useMemo<Ctx>(() => ({
     data, error, dataIssues, apiBase, apiState, apiAvailable: apiState === "online", recheckApi, state, mode, progress, campaignProgress, demoProgress, mission, wallet, history, last, solved, notice, setNoticeText: setNotice, lastSpend,
-    go, selectMission, begin, run, submitCorrection, submitDiagnosis, submitCircuit, continuePlaying, finish, restart, leaveMission, resetCampaign, resetDemo, startDemo, setDifficulty, isUnlocked: unlocked,
-  }), [data, error, dataIssues, apiBase, apiState, recheckApi, state, mode, progress, campaignProgress, demoProgress, mission, wallet, history, last, solved, notice, lastSpend, go, unlocked]); // eslint-disable-line react-hooks/exhaustive-deps
+    go, selectMission, begin, run, submitCorrection, submitDiagnosis, submitCircuit, hintsUsed, noteHint, attemptStartedAt, continuePlaying, finish, restart, leaveMission, resetCampaign, resetDemo, startDemo, setDifficulty, isUnlocked: unlocked,
+  }), [hintsUsed, attemptStartedAt, data, error, dataIssues, apiBase, apiState, recheckApi, state, mode, progress, campaignProgress, demoProgress, mission, wallet, history, last, solved, notice, lastSpend, go, unlocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
 }

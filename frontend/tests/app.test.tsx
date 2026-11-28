@@ -297,12 +297,12 @@ describe("N1 — the integrated final mission", () => {
   it("walks through all stages, executes a winning plan once, charges the wallet and restores every subsystem", async () => {
     await openMission("N1");
     const { key, row } = planKey(true);
-    expect(screen.getByText(/Stage 1 — Inspect the crisis/)).toBeInTheDocument();
+    expect(screen.getByText(/Stage 1 — Diagnose the meltdown/)).toBeInTheDocument();
     walk(row);
-    expect(screen.getByText(/Stage 5 — Review resources/)).toBeInTheDocument();
+    expect(screen.getByText(/Stage 5 — Review the plan/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Quantum credits: 150\.0 left of 150\.0/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Continue/ })); // → stage 6 (execute and restore)
-    expect(screen.getByText(/Stage 6 — Execute and restore/)).toBeInTheDocument();
+    expect(screen.getByText(/Stage 6 — Execute and verify/)).toBeInTheDocument();
     expect(screen.getByLabelText(/Quantum credits: 150\.0 left of 150\.0/)).toBeInTheDocument(); // nothing is spent before the player confirms
     fireEvent.click(screen.getByRole("button", { name: /Execute and restore the network/ }));
     const dlg = screen.getByRole("dialog", { name: /Execute this plan/ });

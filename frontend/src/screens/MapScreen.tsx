@@ -6,6 +6,8 @@ import { preloadMath } from "../math";
 import { useSettings } from "../settings";
 import { useGame } from "../store";
 import { useUi } from "../ui";
+import { BadgeShelf, PlayerBar, Stars } from "../components/Progress";
+import { starsFor } from "../progression";
 import { useEffect } from "react";
 import { DemoHub } from "./DemoHub";
 import { loadMissionScreen } from "./lazy";
@@ -54,8 +56,10 @@ function CampaignMap() {
           <button className="small" onClick={() => openOverlay("crisis")} title="Several rounds, three districts, one shared and drifting budget">Crisis mode</button></div>
         {dataIssues.length > 0 && <p className="warn small" role="status">{dataIssues.length} mission{dataIssues.length > 1 ? "s are" : " is"} unavailable because {dataIssues.length > 1 ? "their" : "its"} data failed validation: {dataIssues.map((d) => `${d.id} (${d.errors[0]})`).join("; ")}.</p>}
         <span className="chip"><Icon name="star" /> {total} / {missions.length} missions</span>
+        <PlayerBar />
       </div>
       {notice && <p className="notice" role="alert">{notice}</p>}
+      <BadgeShelf />
       {objective && (
         <section className="next-card" aria-label="Recommended next mission">
           <div><span className="chip hot">Next mission</span> <strong>{objective.id} · {objective.title}</strong><br /><span className="muted small">{DISTRICT_ART[objective.district]?.arc}</span></div>
@@ -132,7 +136,7 @@ export function MissionList({ missions, onStart, objectiveId }: { missions: Json
               <span><strong>{m.id} · {m.title}</strong><br /><span className="muted small">{m.pillar}</span></span>
               <span className="mission-state">
                 <Difficulty d={m.difficulty} /><br />
-                <span className="small">{rec ? <span className="ok"><Icon name="check" /> completed · best {rec.best_score}</span> : open ? (cur ? <span className="warn">recommended next</span> : "available")
+                <span className="small">{rec ? <span className="ok"><Stars n={starsFor(rec.best_score)} /> completed · best {rec.best_score}</span> : open ? (cur ? <span className="warn">recommended next</span> : "available")
                   : <span className="muted"><Icon name="lock" label="locked" /> locked: finish {why.join(", ")}</span>}</span>
               </span>
             </button>
