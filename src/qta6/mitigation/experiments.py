@@ -160,17 +160,20 @@ def _sigma_from_counts(counts: np.ndarray, c: np.ndarray) -> float:
     return math.sqrt(var)
 
 
-def run_trial(td: TaskData, st: Strategy, total_budget: int, rng: np.random.Generator) -> tuple[float, ResourceVector, dict]:
+def run_trial(td: TaskData, st: Strategy, total_budget: int, rng: np.random.Generator,
+              A_fixed: np.ndarray | None = None) -> tuple[float, ResourceVector, dict]:
+    """One estimate. ``A_fixed`` reuses a previously measured readout assignment matrix instead of calibrating now (no calibration shots
+    are spent); if the device has drifted since, the inversion is wrong and the estimate is biased - the cost of a stale calibration."""
     n = td.task.n
     k = len(st.scales)
-    cal_cost = st.calibration_cost(n)
+    cal_cost = 0 if A_fixed is not None else st.calibration_cost(n)
     pilot_cost = st.pilot_cost()
     main = total_budget - cal_cost - pilot_cost
     if main < k:
         raise ValueError(f"strategy '{st.name}' needs {cal_cost + pilot_cost + k} shots but the budget is {total_budget}")
     A_est = None
     if st.readout is not None:
-        A_est = calibrate(n, td.A_true, st.cal_shots_per_circuit, rng, mode=st.readout).A  # type: ignore[arg-type]
+        A_est = A_fixed if A_fixed is not None else calibrate(n, td.A_true, st.cal_shots_per_circuit, rng, mode=st.readout).A  # type: ignore[arg-type]
     # extrapolation weights (linear estimators)
     lam = np.array(st.scales, float)
     if k == 1:
@@ -227,14 +230,14 @@ class StrategyResult:
                 "example_values": self.example_values}
 
 
-def evaluate_strategy(td: TaskData, st: Strategy, total_budget: int, n_trials: int, seed: int) -> StrategyResult:
+def evaluate_strategy(td: TaskData, st: Strategy, total_budget: int, n_trials: int, seed: int, A_fixed: np.ndarray | None = None) -> StrategyResult:
     ests = np.empty(n_trials)
     res = None
     alloc: list[int] = []
     vals: list[float] = []
     for t in range(n_trials):
         rng = stream(seed, td.task.name, td.profile.name, st.name, total_budget, t)
-        ests[t], res, info = run_trial(td, st, total_budget, rng)
+        ests[t], res, info = run_trial(td, st, total_budget, rng, A_fixed)
         if t == 0:
             alloc = info["allocation"]
             vals = info["values"]

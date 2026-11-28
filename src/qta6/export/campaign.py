@@ -38,6 +38,11 @@ def export_campaign(profile: str, out: Path | None = None, only: list[str] | Non
     vdir.mkdir(exist_ok=True)
     for old in vdir.glob("*.json"):
         old.unlink()
+    from ..scenarios.build import PROFILE_SIZES
+    from ..scenarios.crisis import build_crisis
+    if not only:  # the crisis mode's engine results, fetched only when the mode is opened
+        (path.parent / "crisis.json").write_text(json.dumps({"schema": data["schema"]} | build_crisis(PROFILE_SIZES[profile]),
+                                                            separators=(",", ":"), default=float))
     for district, payload in variants.items():
         (vdir / f"{district}.json").write_text(json.dumps({"schema": data["schema"], "district": district, "missions": payload},
                                                           separators=(",", ":"), default=float))

@@ -292,7 +292,9 @@ MISSIONS: list[dict] = [
     # ------------------------------------------------------------------ Nexus Central (integrated)
     _m("N1", "nexus_central", 1, "City-Wide Blackout", "advanced", "integrated", "integrated",
        "Three systems fail at once: a core circuit (detection), a sensor lab (mitigation) and a logical memory (correction). One budget, three scientific goals.",
-       "Allocate qubits, shots, rounds and credits across detection, mitigation and correction; each task keeps its own metric.",
+       "Allocate qubits, shots, rounds and credits across detection, mitigation and correction; each task keeps its own metric. N1 judges three "
+       "separate scientific tasks that share one budget: it does not apply detection, mitigation and correction one after another to the same "
+       "circuit, which would be a research extension that has not been designed or validated here.",
        "mixed", 150, {"physical_qubits": 70, "shots": 16000, "credits": 150},
        ["Choose checks, mitigation strategy and shot budget, code distance"], [r"$\le 70$ physical qubits in total", r"Shots $\le 16000$", r"Credits $\le 150$"],
        [r"Detection fidelity $\ge 0.94$ (acceptance $\kappa\ge 0.6$)", r"Estimation $\mathrm{MSE}\le 0.5\times$ unmitigated", r"Logical failure $p_L\le 0.5\%$"], ["O3", "O4"],

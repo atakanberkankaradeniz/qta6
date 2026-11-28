@@ -5,6 +5,7 @@ import { lockReason, type Json } from "../engine";
 import { preloadMath } from "../math";
 import { useSettings } from "../settings";
 import { useGame } from "../store";
+import { useUi } from "../ui";
 import { useEffect } from "react";
 import { DemoHub } from "./DemoHub";
 import { loadMissionScreen } from "./lazy";
@@ -23,6 +24,7 @@ export function MapScreen() {
 }
 
 function CampaignMap() {
+  const { open: openOverlay } = useUi();
   const { data, progress, selectMission, go, isUnlocked, notice } = useGame();
   const { sfx } = useSettings();
   const missions: Json[] = data?.missions ?? [];
@@ -48,7 +50,8 @@ function CampaignMap() {
   return (
     <div>
       <div className="row spread">
-        <div className="row"><button onClick={() => go("main_menu")}>← Menu</button><h2 style={{ margin: 0 }}>Quantum City</h2></div>
+        <div className="row"><button onClick={() => go("main_menu")}>← Menu</button><h2 style={{ margin: 0 }}>Quantum City</h2>
+          <button className="small" onClick={() => openOverlay("crisis")} title="Several rounds, three districts, one shared and drifting budget">Crisis mode</button></div>
         <span className="chip"><Icon name="star" /> {total} / {missions.length} missions</span>
       </div>
       {notice && <p className="notice" role="alert">{notice}</p>}

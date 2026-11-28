@@ -25,6 +25,7 @@ export const Codex = lazyScreen<{ onClose: () => void }>(() => import("./Codex")
 export const Sandbox = lazyScreen<{ onClose: () => void }>(() => import("./Sandbox").then((m) => m.Sandbox));
 export const SettingsScreen = lazyScreen<{ onClose: () => void }>(() => import("./Settings").then((m) => m.SettingsScreen));
 export const Credits = lazyScreen<{ onClose: () => void }>(() => import("./Credits").then((m) => m.Credits));
+export const Crisis = lazyScreen<{ onClose: () => void }>(() => import("./Crisis").then((m) => m.Crisis));
 
 export const loadMissionScreen = () => MissionScreen.preload();
 

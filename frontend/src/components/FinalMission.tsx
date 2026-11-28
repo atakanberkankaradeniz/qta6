@@ -55,6 +55,7 @@ export function FinalMission() {
             <h4>Subsystem 1 hardware: the core circuit</h4>
             <CircuitView gates={ui.payload_gates} nData={ui.n} />
             <p className="muted small">{dkeys.length} sentinel layouts, {ui.mitigation_options.length} mitigation strategies × {ui.mitigation_totals.length} shot allocations and {ui.distances.length} code distances make {Object.keys(mission!.outcomes).length} plans. Each was simulated ahead of time, so the result you get is the real outcome of the plan you choose.</p>
+            <p className="muted small">What N1 is: three separate scientific tasks (a detection circuit, a measurement lab, a logical memory) judged on their own metrics and coupled only by the shared budget. It is not one circuit protected by detection, then mitigation, then correction: stacking the three on the same circuit is a research extension that has not been designed or validated here.</p>
           </>
         )}
 

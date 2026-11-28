@@ -30,6 +30,7 @@ export function MainMenu() {
             : <button className="primary" onClick={toMap}><Icon name="play" /> Play</button>}
           <button className="demo" onClick={() => { sfx("confirm"); startDemo(); }}><Icon name="star" /> Quick Demo <small>6 missions, guided</small></button>
           {hasSave && <button onClick={() => setConfirmNew(true)}><Icon name="reset" /> New campaign</button>}
+          <button onClick={() => open("crisis")}><Icon name="warn" /> Crisis mode</button>
           <button onClick={() => open("sandbox")}><Icon name="flask" /> Sandbox</button>
           <button onClick={() => open("settings")}><Icon name="settings" /> Settings</button>
         </nav>
