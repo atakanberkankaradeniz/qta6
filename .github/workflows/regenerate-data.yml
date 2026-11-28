@@ -1,0 +1,33 @@
+name: Regenerate campaign data (Linux reference build)
+
+# Stim's sampler is deterministic per seed on one platform; the committed campaign data are built on Linux (ubuntu-latest), the platform
+# of the original release. Run this workflow (manually, or by pushing the data-regen branch) and download the artifact; it never deploys.
+on:
+  workflow_dispatch:
+  push:
+    branches: [data-regen]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install the locked environment
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-lock.txt
+          pip install -e . --no-deps
+      - name: Build the campaign, variants and crisis data
+        run: python -m qta6.cli export --profile standard
+      - name: Generated contract is up to date
+        run: python scripts/generate_ts_types.py --check
+      - name: Python tests against the regenerated data
+        run: pytest -o addopts="" -q -p no:warnings
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campaign-data-linux
+          path: frontend/public/data

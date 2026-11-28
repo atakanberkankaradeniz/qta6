@@ -29,20 +29,20 @@
    "shor"
   ],
   "poster_seconds": [
-   2.74,
+   2.68,
    2.67,
-   2.67
+   2.66
   ],
-  "total_seconds": 10.74,
+  "total_seconds": 10.69,
   "progress_values": [
    0,
-   1,
    2,
+   3,
    4
   ],
-  "three_bars_seconds": 8,
-  "skip_ms": 33,
-  "reduced_total_seconds": 5.29
+  "three_bars_seconds": 8.01,
+  "skip_ms": 30,
+  "reduced_total_seconds": 5.22
  },
  "issues": [],
  "ok": true

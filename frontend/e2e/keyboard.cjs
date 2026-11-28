@@ -60,7 +60,7 @@ const { loadCampaign } = require("./drivers.cjs");
 
   // 2. surface-code correction with the keyboard (focus lattice error targets, toggle with Enter / Space, undo with Ctrl+Z)
   try {
-    const save = { schema: "qta6.save/2", failures: {}, difficulty: "beginner", tutorial_done: true, completed: Object.fromEntries(ids.slice(0, 18).map((id) => [id, { best_score: 70, attempts: 1 }])) };
+    const save = { schema: "qta6.save/2", failures: {}, difficulty: "beginner", tutorial_done: true, completed: Object.fromEntries(ids.filter((id) => !id.startsWith("C") && !["O1", "O2", "O3", "O4", "N1"].includes(id) || ["C1", "C2"].includes(id)).map((id) => [id, { best_score: 70, attempts: 0 }])) };
     const page = await newPage(save);
     await tabTo(page, (i) => /^Continue$/.test(i.name)); await page.keyboard.press("Enter");
     await tabTo(page, (i) => /^Quantum Core/.test(i.name)); await page.keyboard.press("Enter");

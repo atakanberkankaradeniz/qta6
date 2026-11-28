@@ -14,9 +14,10 @@
     - button "Continue"
     - button "Quick Demo 6 missions, guided"
     - button "New campaign"
+    - button "Crisis mode"
     - button "Sandbox"
     - button "Settings"
-  - status: 29 / 29 missions completed
+  - status: 36 / 36 missions completed
   - navigation "More":
     - button "Quantum Codex"
     - button "Research and benchmarks"

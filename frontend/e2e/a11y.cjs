@@ -12,7 +12,7 @@ const { loadCampaign } = require("./drivers.cjs");
   const data = loadCampaign();
   const M = (id) => data.missions.find((m) => m.id === id);
   const ids = data.missions.map((m) => m.id);
-  const save = { schema: "qta6.save/2", failures: {}, difficulty: "beginner", tutorial_done: true, completed: Object.fromEntries(ids.slice(0, 28).map((id) => [id, { best_score: 70, attempts: 1 }])) };
+  const save = { schema: "qta6.save/2", failures: {}, difficulty: "beginner", tutorial_done: true, completed: Object.fromEntries(ids.filter((id) => id !== "N1").map((id) => [id, { best_score: 70, attempts: 0 }])) };
   const axeSrc = fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
   const browser = await browsers.launch();
   const report = [];

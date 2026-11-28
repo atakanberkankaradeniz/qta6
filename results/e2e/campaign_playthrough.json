@@ -1,192 +1,234 @@
 {
  "base": "http://127.0.0.1:4173/",
- "started": "2026-11-28T19:49:07.848Z",
+ "started": "2026-11-28T22:00:10.019Z",
  "missions": {
   "A1": {
    "kind": "experiment",
    "status": "PASS",
-   "ms": 467,
+   "ms": 384,
    "banner": "MISSION COMPLETE"
   },
   "A2": {
    "kind": "experiment",
    "status": "PASS",
-   "ms": 309,
+   "ms": 340,
    "banner": "MISSION COMPLETE"
   },
   "A3": {
    "kind": "experiment",
    "status": "PASS",
-   "ms": 293,
+   "ms": 271,
    "banner": "MISSION COMPLETE"
   },
   "A4": {
    "kind": "repetition",
    "status": "PASS",
-   "ms": 523,
+   "ms": 440,
+   "banner": "MISSION COMPLETE"
+  },
+  "A5": {
+   "kind": "circuit",
+   "status": "PASS",
+   "ms": 7053,
+   "banner": "MISSION COMPLETE"
+  },
+  "A6": {
+   "kind": "choice",
+   "status": "PASS",
+   "ms": 397,
    "banner": "MISSION COMPLETE"
   },
   "D1": {
    "kind": "detection",
    "status": "PASS",
-   "ms": 419,
+   "ms": 437,
    "banner": "MISSION COMPLETE"
   },
   "D2": {
    "kind": "detection",
    "status": "PASS",
-   "ms": 342,
+   "ms": 374,
    "banner": "MISSION COMPLETE"
   },
   "D3": {
    "kind": "diagnosis",
    "status": "PASS",
-   "ms": 426,
+   "ms": 391,
    "banner": "MISSION COMPLETE"
   },
   "D4": {
    "kind": "detection",
    "status": "PASS",
-   "ms": 336,
+   "ms": 315,
    "banner": "MISSION COMPLETE"
   },
   "D5": {
    "kind": "detection",
    "status": "PASS",
-   "ms": 481,
+   "ms": 310,
    "banner": "MISSION COMPLETE"
   },
   "D6": {
    "kind": "detection",
    "status": "PASS",
-   "ms": 342,
+   "ms": 368,
    "banner": "MISSION COMPLETE"
   },
   "M1": {
    "kind": "mitigation",
    "status": "PASS",
-   "ms": 331,
+   "ms": 276,
    "banner": "MISSION COMPLETE"
   },
   "M2": {
    "kind": "mitigation",
    "status": "PASS",
-   "ms": 254,
+   "ms": 233,
    "banner": "MISSION COMPLETE"
   },
   "M3": {
    "kind": "mitigation",
    "status": "PASS",
-   "ms": 278,
+   "ms": 219,
    "banner": "MISSION COMPLETE"
   },
   "M4": {
    "kind": "mitigation",
    "status": "PASS",
-   "ms": 315,
+   "ms": 235,
    "banner": "MISSION COMPLETE"
   },
   "M5": {
    "kind": "mitigation",
    "status": "PASS",
-   "ms": 266,
+   "ms": 228,
    "banner": "MISSION COMPLETE"
   },
   "M6": {
    "kind": "mitigation",
    "status": "PASS",
-   "ms": 291,
+   "ms": 238,
+   "banner": "MISSION COMPLETE"
+  },
+  "M7": {
+   "kind": "choice",
+   "status": "PASS",
+   "ms": 344,
+   "banner": "MISSION COMPLETE"
+  },
+  "M8": {
+   "kind": "choice",
+   "status": "PASS",
+   "ms": 322,
    "banner": "MISSION COMPLETE"
   },
   "C1": {
    "kind": "repetition",
    "status": "PASS",
-   "ms": 398,
+   "ms": 333,
    "banner": "MISSION COMPLETE"
   },
   "C2": {
    "kind": "decoding",
    "status": "PASS",
-   "ms": 694,
+   "ms": 750,
    "banner": "MISSION COMPLETE"
   },
   "C3": {
    "kind": "decoding",
    "status": "PASS",
-   "ms": 648,
+   "ms": 530,
    "banner": "MISSION COMPLETE"
   },
   "C4": {
    "kind": "decoding",
    "status": "PASS",
-   "ms": 666,
+   "ms": 561,
    "banner": "MISSION COMPLETE"
   },
   "C5": {
    "kind": "decoding",
    "status": "PASS",
-   "ms": 500,
+   "ms": 460,
    "banner": "MISSION COMPLETE"
   },
   "C6": {
    "kind": "distance",
    "status": "PASS",
-   "ms": 269,
+   "ms": 216,
    "banner": "MISSION COMPLETE"
   },
   "C7": {
    "kind": "decoding",
    "status": "PASS",
-   "ms": 434,
+   "ms": 477,
    "banner": "MISSION COMPLETE"
   },
   "C8": {
    "kind": "decoding",
    "status": "PASS",
-   "ms": 697,
+   "ms": 647,
+   "banner": "MISSION COMPLETE"
+  },
+  "C9": {
+   "kind": "choice",
+   "status": "PASS",
+   "ms": 247,
+   "banner": "MISSION COMPLETE"
+  },
+  "C10": {
+   "kind": "choice",
+   "status": "PASS",
+   "ms": 211,
+   "banner": "MISSION COMPLETE"
+  },
+  "C11": {
+   "kind": "choice",
+   "status": "PASS",
+   "ms": 285,
    "banner": "MISSION COMPLETE"
   },
   "O1": {
    "kind": "optimization",
    "status": "PASS",
-   "ms": 395,
+   "ms": 262,
    "banner": "MISSION COMPLETE"
   },
   "O2": {
    "kind": "drift",
    "status": "PASS",
-   "ms": 259,
+   "ms": 213,
    "banner": "MISSION COMPLETE"
   },
   "O3": {
    "kind": "optimization",
    "status": "PASS",
-   "ms": 435,
+   "ms": 222,
    "banner": "MISSION COMPLETE"
   },
   "O4": {
    "kind": "joint",
    "status": "PASS",
-   "ms": 235,
+   "ms": 238,
    "banner": "MISSION COMPLETE"
   },
   "N1": {
    "kind": "integrated",
    "status": "PASS",
-   "ms": 1032,
+   "ms": 1046,
    "banner": "NETWORK RESTORED"
   }
  },
  "issues": [],
  "totals": {
-  "completed_in_save": 29,
-  "states_scanned_for_raw_latex": 101,
+  "completed_in_save": 36,
+  "states_scanned_for_raw_latex": 124,
   "raw_latex_states": 0,
-  "missions": 29,
-  "passed": 29,
+  "missions": 36,
+  "passed": 36,
   "failed": 0,
   "campaign_complete_screen": true,
-  "seconds": 14.955
+  "seconds": 22.786
  },
- "finished": "2026-11-28T19:49:22.803Z"
+ "finished": "2026-11-28T22:00:32.805Z"
 }

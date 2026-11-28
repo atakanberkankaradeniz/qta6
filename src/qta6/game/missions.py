@@ -190,7 +190,7 @@ MISSIONS: list[dict] = [
        {"experiment": "twirling", "theta": 0.06, "depths": [10, 20, 30, 40, 60], "min_depth": 30, "max_flip": 0.05}),
     _m("M8", "sunset_bay", 8, "PEC Budget", "advanced", "mitigation", "choice",
        "A ten-layer sensor circuit loses almost half its signal to noise. Probabilistic error cancellation can undo it exactly - if you can pay for the shots.",
-       r"PEC is unbiased with the right noise model but multiplies the variance by $\gamma^{2L}$; a stale noise model leaves a bias no shot budget removes.",
+       "PEC is unbiased with the right noise model, but its variance grows exponentially with the number of noisy layers; a stale noise model leaves a bias no shot budget removes.",
        "pec_toy", 50, {"shots": 16000}, ["Choose the estimator", "Choose the shot budget"], [r"At most 16000 shots; a fresh noise model costs one calibration"],
        [r"Estimate accurate: $\mathrm{MSE}\le 0.002$"], ["M7", "M4"],
        {"experiment": "pec", "layers": 10, "p": 0.04, "budgets": [1000, 4000, 16000], "p_model_stale": 0.03, "target_mse": 0.002,

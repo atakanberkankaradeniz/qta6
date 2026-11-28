@@ -17,7 +17,7 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 1,
-   "controls": 15,
+   "controls": 16,
    "controlsUnder44px": 6,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
@@ -43,8 +43,8 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 0,
-   "controls": 24,
-   "controlsUnder44px": 6,
+   "controls": 27,
+   "controlsUnder44px": 7,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
     "button \"QTA6 — main menu\" 75x36",
@@ -84,9 +84,9 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 15,
-   "controlsUnder44px": 9,
+   "liveRegions": 5,
+   "controls": 21,
+   "controlsUnder44px": 15,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
     "button \"QTA6 — main menu\" 75x36",
@@ -105,9 +105,9 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 16,
-   "controlsUnder44px": 9,
+   "liveRegions": 5,
+   "controls": 22,
+   "controlsUnder44px": 15,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
     "button \"QTA6 — main menu\" 75x36",
@@ -128,8 +128,8 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 1,
-   "controls": 46,
-   "controlsUnder44px": 34,
+   "controls": 47,
+   "controlsUnder44px": 35,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
     "button \"QTA6 — main menu\" 75x36",
@@ -171,12 +171,12 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 1,
-   "controls": 15,
+   "controls": 16,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0,
    "focus": {
-    "tag": "button",
+    "tag": "a",
     "outlineWidth": 3,
     "outlineStyle": "solid"
    }
@@ -193,7 +193,7 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 0,
-   "controls": 18,
+   "controls": 21,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0
@@ -226,8 +226,8 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 15,
+   "liveRegions": 5,
+   "controls": 21,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0
@@ -243,8 +243,8 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 16,
+   "liveRegions": 5,
+   "controls": 22,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0,
@@ -262,10 +262,11 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 1,
-   "controls": 46,
-   "controlsUnder44px": 1,
+   "controls": 47,
+   "controlsUnder44px": 2,
    "smallExamples": [
-    "input \"Always skip the intro\" 24x24"
+    "input \"Always skip the intro\" 24x24",
+    "input \"Challenge mode: show a t\" 14x24"
    ],
    "pageOverflow": 0
   },
@@ -299,7 +300,7 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 1,
-   "controls": 15,
+   "controls": 16,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0,
@@ -321,7 +322,7 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 0,
-   "controls": 18,
+   "controls": 21,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0
@@ -354,8 +355,8 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 15,
+   "liveRegions": 5,
+   "controls": 21,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0
@@ -371,8 +372,8 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 16,
+   "liveRegions": 5,
+   "controls": 22,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0,
@@ -390,10 +391,11 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 1,
-   "controls": 46,
-   "controlsUnder44px": 1,
+   "controls": 47,
+   "controlsUnder44px": 2,
    "smallExamples": [
-    "input \"Always skip the intro\" 24x24"
+    "input \"Always skip the intro\" 24x24",
+    "input \"Challenge mode: show a t\" 13x24"
    ],
    "pageOverflow": 0
   },
