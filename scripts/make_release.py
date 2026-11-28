@@ -142,7 +142,7 @@ def main() -> int:
             info.external_attr = 0o644 << 16
             z.writestr(info, files[name])
     digest = hashlib.sha256(zpath.read_bytes()).hexdigest()
-    (args.out / "QTA6-v1.0-static.zip.sha256").write_text(f"{digest}  {zpath.name}\n", encoding="utf8")
+    (args.out / "QTA6-v1.0-static.zip.sha256").write_text(f"{digest}  {zpath.name}\n", encoding="utf8", newline="\n")  # LF everywhere: sha256sum -c
     shown = zpath.relative_to(ROOT) if ROOT in zpath.resolve().parents else zpath
     print(f"{shown}  {zpath.stat().st_size / 1024:.0f} kB, {len(files)} files, sha256 {digest}")
     return 0
