@@ -2,33 +2,29 @@
  "browser": "webkit",
  "version": "26.6",
  "screens": 21,
- "problems": 0,
+ "problems": 3,
  "issues": [],
  "rows": [
   {
    "label": "desktop: main menu",
    "viewport": "1280x800",
-   "main": 1,
-   "h1": 1,
-   "banner": 1,
-   "contentinfo": 1,
-   "nav": 2,
+   "main": 0,
+   "h1": 0,
+   "banner": 0,
+   "contentinfo": 0,
+   "nav": 0,
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 1,
-   "controls": 15,
-   "controlsUnder44px": 6,
-   "smallExamples": [
-    "a \"Skip to content\" 144x40",
-    "button \"QTA6 — main menu\" 75x36",
-    "button \"Map\" 73x36"
-   ],
+   "liveRegions": 0,
+   "controls": 0,
+   "controlsUnder44px": 0,
+   "smallExamples": [],
    "pageOverflow": 0,
    "focus": {
-    "tag": "button",
+    "tag": "body",
     "outlineWidth": 3,
-    "outlineStyle": "solid"
+    "outlineStyle": "none"
    }
   },
   {
@@ -43,8 +39,8 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 0,
-   "controls": 24,
-   "controlsUnder44px": 6,
+   "controls": 27,
+   "controlsUnder44px": 7,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
     "button \"QTA6 — main menu\" 75x36",
@@ -84,9 +80,9 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 15,
-   "controlsUnder44px": 9,
+   "liveRegions": 5,
+   "controls": 21,
+   "controlsUnder44px": 12,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
     "button \"QTA6 — main menu\" 75x36",
@@ -105,9 +101,9 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 16,
-   "controlsUnder44px": 9,
+   "liveRegions": 5,
+   "controls": 22,
+   "controlsUnder44px": 12,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
     "button \"QTA6 — main menu\" 75x36",
@@ -128,8 +124,8 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 1,
-   "controls": 46,
-   "controlsUnder44px": 31,
+   "controls": 47,
+   "controlsUnder44px": 32,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
     "button \"QTA6 — main menu\" 75x36",
@@ -162,23 +158,23 @@
   {
    "label": "phone: main menu",
    "viewport": "390x844",
-   "main": 1,
-   "h1": 1,
-   "banner": 1,
-   "contentinfo": 1,
-   "nav": 2,
+   "main": 0,
+   "h1": 0,
+   "banner": 0,
+   "contentinfo": 0,
+   "nav": 0,
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 1,
-   "controls": 15,
+   "liveRegions": 0,
+   "controls": 0,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0,
    "focus": {
-    "tag": "button",
+    "tag": "body",
     "outlineWidth": 3,
-    "outlineStyle": "solid"
+    "outlineStyle": "none"
    }
   },
   {
@@ -193,7 +189,7 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 0,
-   "controls": 18,
+   "controls": 21,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0
@@ -226,8 +222,8 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 15,
+   "liveRegions": 5,
+   "controls": 21,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0
@@ -243,8 +239,8 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 16,
+   "liveRegions": 5,
+   "controls": 22,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0,
@@ -262,10 +258,11 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 1,
-   "controls": 46,
-   "controlsUnder44px": 1,
+   "controls": 47,
+   "controlsUnder44px": 2,
    "smallExamples": [
-    "input \"Always skip the intro\" 24x24"
+    "input \"Always skip the intro\" 24x24",
+    "input \"Challenge mode: show a t\" 24x24"
    ],
    "pageOverflow": 0
   },
@@ -290,23 +287,23 @@
   {
    "label": "phone, enlarged text: main menu",
    "viewport": "390x844",
-   "main": 1,
-   "h1": 1,
-   "banner": 1,
-   "contentinfo": 1,
-   "nav": 2,
+   "main": 0,
+   "h1": 0,
+   "banner": 0,
+   "contentinfo": 0,
+   "nav": 0,
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 1,
-   "controls": 15,
+   "liveRegions": 0,
+   "controls": 0,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0,
    "focus": {
-    "tag": "button",
+    "tag": "body",
     "outlineWidth": 3,
-    "outlineStyle": "solid"
+    "outlineStyle": "none"
    }
   },
   {
@@ -321,7 +318,7 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 0,
-   "controls": 18,
+   "controls": 21,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0
@@ -354,8 +351,8 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 15,
+   "liveRegions": 5,
+   "controls": 21,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0
@@ -371,8 +368,8 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 3,
-   "controls": 16,
+   "liveRegions": 5,
+   "controls": 22,
    "controlsUnder44px": 0,
    "smallExamples": [],
    "pageOverflow": 0,
@@ -390,10 +387,11 @@
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
    "liveRegions": 1,
-   "controls": 46,
-   "controlsUnder44px": 1,
+   "controls": 47,
+   "controlsUnder44px": 2,
    "smallExamples": [
-    "input \"Always skip the intro\" 24x24"
+    "input \"Always skip the intro\" 24x24",
+    "input \"Challenge mode: show a t\" 24x24"
    ],
    "pageOverflow": 0
   },

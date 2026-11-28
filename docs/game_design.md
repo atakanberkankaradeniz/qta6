@@ -22,7 +22,7 @@ The same mission supports several strategies; the best one depends on the noise 
 
 Quantum City is presented as an interactive 2D/2.5D SVG map with six districts (see [`art_direction.md`](art_direction.md)); the narrative layer, characters and the six-stage finale are described in [`narrative_design.md`](narrative_design.md). Counts of "meet all goals" are the actions that are both successful and affordable inside the mission budget ([`campaign_validation.md`](campaign_validation.md)).
 
-## Missions (29)
+## Missions (36; the seven added in release 1.0 are listed in [`release_1_0_changes.md`](release_1_0_changes.md): A5, A6, M7, M8, C9, C10, C11)
 
 | id | title | district | pillar | difficulty | kind | executed space |
 |---|---|---|---|---|---|---|
@@ -92,3 +92,10 @@ Decisions made after playing the production build screen by screen (an automated
 ## The opening (final release)
 
 One cinematic opening replaces the old studio intro: four illustrated posters (Niels Bohr, Richard Feynman, John Stewart Bell, Peter Shor), one bar of a 90 BPM soundtrack each, a slow camera pan, the QTA6 logo and a **real** loading indicator (the campaign data, fonts, gameplay chunks and maths renderer actually finishing), then the main menu — whose music is the same track's loop, so nothing restarts. It is skippable at once, silent until the player opts in, and has a still reduced-motion variant. Details and rationale: `art_direction.md` §5; legal and provenance notes for the portraits: `portrait_provenance.md`.
+
+## Release 1.0: grading, progression and new mechanics
+
+* **Grading:** a plan that misses any goal or budget condition scores 0; a passing plan scores 60 + 40 x efficiency (its weighted quality over the best passing plan's). The component weights below only rank passing plans.
+* **Progression:** 1-3 stars (pass, efficiency >= 80 %, the best passing plan), Quantum XP by difficulty and stars, levels (100 (n-1)^2 XP), 14 badges, an end-of-mission summary (scientific accuracy, resource efficiency, problem solving), a processor-health gauge and an optional challenge timer. None of them changes a result.
+* **Variants:** restarting a mission deals the next verified variant (15 missions, five variants each); the first attempt and the Quick Demo play the original.
+* **Crisis mode** and the new missions: see [`release_1_0_changes.md`](release_1_0_changes.md).

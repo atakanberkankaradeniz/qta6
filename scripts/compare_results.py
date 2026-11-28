@@ -2,7 +2,7 @@
 
 Used for the Phase 4 scientific regression check: visual and gameplay changes must not alter physics. Wall-clock and
 machine-dependent fields are ignored; everything else must agree to a tight tolerance.
-Usage: python scripts/compare_results.py [revision] [--glob 'results/**/*_standard.json']
+Usage: python scripts/compare_results.py [revision] [--benchmarks-only] [--glob 'results/**/*_standard.json']
 """
 from __future__ import annotations
 
@@ -56,16 +56,41 @@ def compare(old: dict, new: dict, rtol=1e-9, atol=1e-12):
     return n, worst, diffs
 
 
-def main() -> int:
-    rev = next((a for a in sys.argv[1:] if not a.startswith("--")), "HEAD")
-    paths = sorted(p for p in ROOT.glob("results/**/*_standard.json") if not p.name.startswith(IGNORE_FILES))
-    paths.append(ROOT / "frontend/public/data/campaign.json")
+def protected_files(rev: str, pattern: str) -> list[str]:
+    """The benchmark files that exist at ``rev`` (the protected set): taken from git, so a file deleted since is reported, not skipped."""
+    out = subprocess.run(["git", "ls-tree", "-r", "--name-only", rev, "--", "results"], cwd=ROOT, capture_output=True, text=True)
+    if out.returncode:
+        raise SystemExit(f"cannot list results/ at {rev}: {out.stderr.strip()}")
+    return sorted(p for p in out.stdout.split() if Path(p).match(pattern.replace("**/", "")) or Path(p).match(pattern)
+                  if not Path(p).name.startswith(IGNORE_FILES))
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+    ap = argparse.ArgumentParser(description="Compare committed benchmark results (and by default the campaign data) with the working tree.")
+    ap.add_argument("revision", nargs="?", default="HEAD", help="git revision of the reference results (default HEAD)")
+    ap.add_argument("--benchmarks-only", action="store_true",
+                    help="compare only the protected scientific benchmark files (results/**/*_standard.json); the campaign data are excluded")
+    ap.add_argument("--glob", default="results/**/*_standard.json", help="pattern of the benchmark files")
+    a = ap.parse_args(argv)  # unknown arguments are an error, never silently ignored
+    rev = a.revision
+    rels = protected_files(rev, a.glob)
+    if not rels:
+        print(f"no benchmark files match {a.glob} at {rev}")
+        return 1
+    if not a.benchmarks_only:
+        rels.append("frontend/public/data/campaign.json")
     total_n, total_d, ok = 0, 0, True
-    for p in paths:
-        rel = p.relative_to(ROOT).as_posix()
+    for rel in rels:
+        p = ROOT / rel
         old = subprocess.run(["git", "show", f"{rev}:{rel}"], cwd=ROOT, capture_output=True, text=True)
         if old.returncode:
             print(f"{rel}: not present at {rev} (new file)")
+            continue
+        if not p.exists():
+            print(f"{rel}: MISSING in the working tree (protected at {rev})")
+            ok = False
+            total_d += 1
             continue
         n, worst, diffs = compare(json.loads(old.stdout), json.loads(p.read_text()))
         total_n += n
@@ -74,7 +99,8 @@ def main() -> int:
         for d in diffs[:8]:
             print("   ", d)
         ok &= not diffs
-    print(f"TOTAL {total_n} leaves, {total_d} differences -> {'IDENTICAL' if ok else 'DIFFERENT'} (timings, revisions and machine fields ignored)")
+    scope = f"{len(rels)} protected benchmark files" if a.benchmarks_only else f"{len(rels) - 1} benchmark files and the campaign data"
+    print(f"TOTAL {scope}, {total_n} leaves, {total_d} differences -> {'IDENTICAL' if ok else 'DIFFERENT'} (timings, revisions and machine fields ignored)")
     return 0 if ok else 1
 
 

@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T22:02:50.185Z",
+ "generated": "2026-11-28T22:24:38.738Z",
  "tool": "axe-core 4.14.1",
  "report": [
   {
@@ -109,7 +109,7 @@
     },
     {
      "id": "color-contrast",
-     "nodes": 23
+     "nodes": 21
     }
    ]
   },
@@ -141,7 +141,7 @@
     },
     {
      "id": "color-contrast",
-     "nodes": 31
+     "nodes": 32
     }
    ]
   },
@@ -182,18 +182,13 @@
    "screen": "codex",
    "violations": [],
    "passes": 42,
-   "incomplete": [
-    {
-     "id": "color-contrast",
-     "nodes": 104
-    }
-   ]
+   "incomplete": []
   },
   {
    "viewport": "1280x720",
    "screen": "settings",
    "violations": [],
-   "passes": 44,
+   "passes": 37,
    "incomplete": []
   },
   {
@@ -207,7 +202,7 @@
    "viewport": "1280x720",
    "screen": "sandbox",
    "violations": [],
-   "passes": 44,
+   "passes": 37,
    "incomplete": []
   },
   {
@@ -324,7 +319,7 @@
     },
     {
      "id": "color-contrast",
-     "nodes": 24
+     "nodes": 22
     }
    ]
   },
@@ -356,7 +351,7 @@
     },
     {
      "id": "color-contrast",
-     "nodes": 21
+     "nodes": 22
     }
    ]
   },
@@ -396,19 +391,14 @@
    "viewport": "390x844",
    "screen": "codex",
    "violations": [],
-   "passes": 43,
-   "incomplete": [
-    {
-     "id": "color-contrast",
-     "nodes": 132
-    }
-   ]
+   "passes": 37,
+   "incomplete": []
   },
   {
    "viewport": "390x844",
    "screen": "settings",
    "violations": [],
-   "passes": 44,
+   "passes": 37,
    "incomplete": []
   },
   {

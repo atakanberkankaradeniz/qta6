@@ -1,36 +1,36 @@
 {
- "browser": "chromium",
- "version": "153.0.8010.12",
+ "browser": "webkit",
+ "version": "26.6",
  "steps": {
   "A2": {
    "kind": "experiment",
    "status": "PASS",
-   "ms": 324
+   "ms": 1209
   },
   "D1": {
    "kind": "detection",
    "status": "PASS",
-   "ms": 284
+   "ms": 1159
   },
   "M2": {
    "kind": "mitigation",
    "status": "PASS",
-   "ms": 230
+   "ms": 861
   },
   "C3": {
    "kind": "decoding",
    "status": "PASS",
-   "ms": 566
+   "ms": 3002
   },
   "C6": {
    "kind": "distance",
    "status": "PASS",
-   "ms": 155
+   "ms": 967
   },
   "N1": {
    "kind": "integrated",
    "status": "PASS",
-   "ms": 1049
+   "ms": 3468
   }
  },
  "issues": [],
@@ -41,6 +41,6 @@
   "demoCompleteShown": true,
   "campaignSaveUntouched": true,
   "demoCompleted": 6,
-  "automatedSeconds": 3.263
+  "automatedSeconds": 12.426
  }
 }

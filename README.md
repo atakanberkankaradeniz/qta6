@@ -1,6 +1,6 @@
 # QTA6 — Quantum City
 
-**An interactive quantum strategy game.** You are an engineer in a fictional coastal city whose quantum network is failing. Choose *how* to **detect**, **mitigate** and **correct** errors under limited qubits, shots and credits. Every outcome comes from a simulation run by the project's scientific engine (Qiskit, Aer, `qiskit-paulice`, Stim, PyMatching) — including the strategies that fail.
+**Quantum Crisis — an interactive quantum strategy game.** You are a quantum systems engineer at the research centre that runs a fictional coastal city's experimental quantum processors, and they are failing. Choose *how* to **detect**, **mitigate** and **correct** errors under limited qubits, shots and credits. Every outcome comes from a simulation run by the project's scientific engine (Qiskit, Aer, `qiskit-paulice`, Stim, PyMatching) — including the strategies that fail.
 
 ### ▶ [Play in your browser: mnoxu.github.io/qta6](https://mnoxu.github.io/qta6/)
 
@@ -51,14 +51,29 @@ Details: [`docs/scientific_engine.md`](docs/scientific_engine.md) · [`docs/scie
 
 * **Detection** (n = 4, depth 6, p₂ = 1 %, 4 checks, 1 % ancilla readout error, mean over 5 payload seeds — one documented configuration, not a guarantee): post-selected fidelity 0.9126 → 0.9583 while acceptance falls to 0.82. At shallow depth the checks do not help (in 9 of 215 protected runs the fidelity was not above the unprotected one). Blindly placed T gates invalidate the checks (3 checks, 8 T gates: 0.291 against 0.906 unprotected).
 * **Mitigation** (fixed total shots): in **77 of 252** benchmark cells the mitigated estimate was *worse* than doing nothing. Gate-dominated, 2000 shots: unmitigated MSE 1.85 × 10⁻³, uniform 3-point Richardson 5.92 × 10⁻³, adaptive 1.22 × 10⁻². Richardson weights for scales (1,3,5) are (15/8, −5/4, 3/8): Σγ² = 167/32 ≈ 5.22 against one level with the same shots per point, and k·Σγ² = 501/32 ≈ 15.7 against spending the whole budget at the native noise level.
-* **Correction** (logical failure per memory experiment, p = 0.001, rounds = d): 8.5 × 10⁻⁴ (d = 3, 51/60 000), 1.8 × 10⁻⁴ (d = 5, 11 failures), 1.7 × 10⁻⁵ (d = 7, **one** failure — not a precise suppression factor). Where distances cross over depends on the round policy: **no threshold is claimed**.
+* **Correction** (logical failure per memory experiment, p = 0.001, rounds = d): 8.5 × 10⁻⁴ (d = 3, 51/60 000), 1.8 × 10⁻⁴ (d = 5, 11 failures), 1.7 × 10⁻⁵ (d = 7, **one** failure — not a precise suppression factor). Where distances cross over depends on the round policy: **no threshold is claimed**. With more data (`results/correction_low_p.json`: 10 independent seeds × 200 000 shots per distance) the same setting gives 7.7 × 10⁻⁴ (1 537 failures), 1.33 × 10⁻⁴ (266) and 2.0 × 10⁻⁵ (d = 7, 40 failures, Wilson 95 % [1.47, 2.72] × 10⁻⁵); the d = 5 → 7 reduction lies between 4.3 and 10.5 (conservative interval), so it is reported as an interval, not a single factor.
 * **Optimization:** under calibration drift a strategy chosen on stale knowledge showed 129 % regret, a robust choice 0 %. Final mission N1: 768 executed plans, 512 feasible, 36 successful.
 
 Tables, figures and negative results: [`docs/benchmark_results.md`](docs/benchmark_results.md), [`results/`](results).
 
 ## How to play
 
-Press **Quick Demo** for six guided missions, or **Play** for the 29-mission campaign (6 districts). Each mission shows one objective, your resources and one action; the result appears at once with a short explanation. *Scientific details* (baselines, estimator statistics, mathematics) and the *Quantum Codex* are optional. Sound is off until you turn it on; any key or tap skips the opening. Keyboard, touch and enlarged-text modes are supported.
+Press **Quick Demo** for six guided missions, or **Play** for the **36-mission campaign** (6 districts) that ends with the final operation, **Quantum Meltdown**. Each mission states its operation and goal, your resources and the controls; the result appears at once with a short explanation. The default view stays simple; *Scientific details* (baselines, estimator statistics, mathematics) and the *Quantum Codex* hold the advanced material.
+
+| mechanic | missions | what you do |
+|---|---|---|
+| Qubit Measurement Challenge | A1–A3 | spend shots, watch the histogram fill, see the measured Bloch-vector component and its uncertainty narrow |
+| Circuit Workshop | A5 | drag H, X, Z, S and CNOT onto two wires to prepare Bell states (exact statevector, checked against Qiskit) |
+| Decoherence Control Room | A6 | hold a qubit against T1/T2 and a slow frequency offset with free evolution, a Hahn echo or CPMG |
+| Error Hunter | A4, C1 | read the parity lamps and flip the faulty qubit |
+| Detection + fault lab | D1–D6, O1, O3 | place sentinels; trace one X/Y/Z error gate by gate and see which sentinel fires and why |
+| Error Mitigation | M1–M8 | split a fixed shot budget between calibration, extrapolation and PEC |
+| Surface Code Defense | C2–C11 | connect defects on the lattice; see the operator your correction leaves behind; compare decoders |
+| Crisis mode | city map | keep three districts running for four rounds on shared, drifting resources |
+
+**Progression:** 1–3 stars per mission (goal met · efficiency ≥ 80 % of the best passing plan · the best passing plan), Quantum XP and levels, 14 badges, and an end-of-mission summary of scientific accuracy, resource efficiency and problem solving. A plan that misses a goal scores 0 however cheap it was. Restarting a mission deals one of its **verified variants**, so a memorised answer does not carry over. An optional **challenge mode** (Settings) adds a timer and a par time; it never changes a result. Sound is off until you turn it on; any key or tap skips the opening; keyboard, touch and enlarged-text modes are supported.
+
+What changed in this release, item by item, with its tests: [`docs/release_1_0_changes.md`](docs/release_1_0_changes.md).
 
 ## How to reproduce
 
@@ -85,7 +100,7 @@ The **live Sandbox** (optional): `uvicorn qta6.api.app:app --port 8000`. A full 
 
 ## Limitations
 
-Synthetic noise models only (not IQM or IBM calibration data); **no quantum-hardware execution**; campaign outcomes are precomputed, not simulated in the browser; the manual decoder uses simplified models (named in the game); d = 7 results rest on very few failures; **no human playtest, no human listening review of the (algorithmic) soundtrack, no screen-reader or physical-device test**; no project licence has been chosen. Validated extras (probabilistic error cancellation, Pauli twirling, exact decoder comparison) are documented but not part of the game; dynamical decoupling, tensor-network and union-find decoding, PNA/SLC and correlated noise are deferred. See [`docs/known_limitations.md`](docs/known_limitations.md) and [`docs/phase5_outstanding_work.md`](docs/phase5_outstanding_work.md). **What we would do next:** a human playtest and listening review, a hardware adapter (an isolated IQM environment and a fake-backend run exist), more mitigation and decoding methods, correlated noise.
+Synthetic noise models only (not IQM or IBM calibration data); **no quantum-hardware execution**; campaign outcomes are precomputed by the engine and replayed (the Circuit Workshop computes an exact two-qubit statevector in the browser, checked against Qiskit); the manual decoder uses simplified models (named in the game); the extension missions (twirling, PEC, decoder comparison, ambiguous syndrome) use small models whose limits are stated on screen, and the decoder operation counts are a model, not a latency measurement; the crisis mode's prices are game rules; **no human playtest has been run** (the protocol, log template and a learning-study outline are ready: [`docs/human_playtest_protocol.md`](docs/human_playtest_protocol.md)); no human listening review of the (algorithmic) soundtrack, no screen-reader or physical-device test; no project licence has been chosen. Tensor-network decoding, PNA/SLC and correlated noise models beyond the depolarizing decomposition are deferred. See [`docs/known_limitations.md`](docs/known_limitations.md) and [`docs/phase5_outstanding_work.md`](docs/phase5_outstanding_work.md). **What we would do next:** a human playtest and listening review, a hardware adapter (an isolated IQM environment and a fake-backend run exist), more mitigation and decoding methods, correlated noise.
 
 ## Team and AI assistance
 
@@ -97,7 +112,7 @@ Synthetic noise models only (not IQM or IBM calibration data); **no quantum-hard
 
 ## Documentation
 
-[`docs/phase5_summary.md`](docs/phase5_summary.md) (start here) · [write-up (PDF)](submission/project_writeup.pdf) · [presentation](submission/presentation) · [submission instructions](submission/SUBMIT_THIS.md) · [architecture](docs/architecture.md) · [scientific engine](docs/scientific_engine.md) · [game design](docs/game_design.md) · [benchmark results](docs/benchmark_results.md) · [claims register](docs/scientific_claims_register.md) · [math rendering audit](docs/phase5_math_rendering_audit.md) · [audio audit](docs/phase5_audio_audit.md) · [browser validation](docs/phase5_browser_validation.md) · [accessibility](docs/phase5_accessibility.md) · [performance](docs/phase5_performance.md) · [release validation](docs/phase5_release_validation.md) · [deployment](docs/deployment.md) · [human playtest protocol](docs/human_playtest_protocol.md) · [audio listening checklist](docs/audio_listening_checklist.md) · research: [`research/`](research/README.md).
+[`docs/release_1_0_changes.md`](docs/release_1_0_changes.md) (this release) · [`docs/phase5_summary.md`](docs/phase5_summary.md) · [write-up (PDF)](submission/project_writeup.pdf) · [presentation](submission/presentation) · [submission instructions](submission/SUBMIT_THIS.md) · [architecture](docs/architecture.md) · [scientific engine](docs/scientific_engine.md) · [game design](docs/game_design.md) · [benchmark results](docs/benchmark_results.md) · [claims register](docs/scientific_claims_register.md) · [math rendering audit](docs/phase5_math_rendering_audit.md) · [audio audit](docs/phase5_audio_audit.md) · [browser validation](docs/phase5_browser_validation.md) · [accessibility](docs/phase5_accessibility.md) · [performance](docs/phase5_performance.md) · [release validation](docs/phase5_release_validation.md) · [deployment](docs/deployment.md) · [human playtest protocol](docs/human_playtest_protocol.md) with its [log template](docs/playtest_session_log_template.csv) and [learning-study outline](docs/playtest_prepost_study_outline.md) · [audio listening checklist](docs/audio_listening_checklist.md) · research: [`research/`](research/README.md).
 
 ## Credits and attribution
 

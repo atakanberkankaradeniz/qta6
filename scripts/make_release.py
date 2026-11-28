@@ -52,11 +52,13 @@ FIRST MINUTES
   * The opening (four physicist posters, about 11 s) can be skipped at once (any key or tap). Sound is OFF until you turn it on.
   * "Quick Demo" on the title screen is a guided path through six missions of the full campaign (detection,
     mitigation, surface-code correction, a resource decision and the integrated final challenge). It never touches your campaign save.
-  * "Play" starts the full campaign (6 districts, 29 missions).
+  * "Play" starts the full campaign (6 districts, 36 missions, ending with Quantum Meltdown). "Crisis mode" on the map keeps three districts
+    running for four rounds on shared, drifting resources. Stars, Quantum XP and badges reward results; Settings has an optional challenge timer.
 
 WHAT IS AND IS NOT IN HERE
 --------------------------
-  * Synthetic noise models; no quantum hardware was used. Campaign outcomes are precomputed simulations replayed in the browser.
+  * Synthetic noise models; no quantum hardware was used. Campaign outcomes are precomputed simulations replayed in the browser
+    (the Circuit Workshop computes an exact two-qubit statevector in the browser, checked against Qiskit).
   * The optional live Sandbox needs the Python API from the source repository; everything else works without it.
   * No project licence has been chosen yet by the authors (see the repository). Third-party components keep their own licences:
     see THIRD_PARTY_NOTICES.txt.

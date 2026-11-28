@@ -20,13 +20,13 @@
    "controls": 16,
    "controlsUnder44px": 6,
    "smallExamples": [
-    "a \"Skip to content\" 144x40",
-    "button \"QTA6 — main menu\" 75x36",
-    "button \"Map\" 73x36"
+    "a \"Skip to content\" 143x40",
+    "button \"QTA6 — main menu\" 66x36",
+    "button \"Map\" 71x36"
    ],
    "pageOverflow": 0,
    "focus": {
-    "tag": "a",
+    "tag": "button",
     "outlineWidth": 3,
     "outlineStyle": "solid"
    }
@@ -176,7 +176,7 @@
    "smallExamples": [],
    "pageOverflow": 0,
    "focus": {
-    "tag": "a",
+    "tag": "button",
     "outlineWidth": 3,
     "outlineStyle": "solid"
    }

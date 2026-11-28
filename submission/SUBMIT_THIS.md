@@ -59,6 +59,8 @@ If a deploy ever fails, use Option C.
 | Portable static game (no install) | `submission/release/QTA6-v1.0-static.zip` + `.sha256` |
 | Screenshots / figures | `docs/screenshots/phase5/`, `submission/screenshots/`, `submission/figures/` |
 | Claims, limits, validation | `docs/scientific_claims_register.md`, `docs/known_limitations.md`, `docs/phase5_*.md` |
+| What changed in release 1.0 (grading, fault lab, variants, crisis mode, new missions, sandbox, data contract, gameplay) | `docs/release_1_0_changes.md` |
+| Real-player observation package (protocol, empty log template, learning-study outline; **no session run yet**) | `docs/human_playtest_protocol.md`, `docs/playtest_session_log_template.csv`, `docs/playtest_prepost_study_outline.md` |
 
 Verified commit: **428858d3ed8a7065dca060b28c5c51a71df4b374 (`428858d`)** (last code commit; later commits change documentation only). Continuous-integration status for it is recorded in `docs/phase5_release_validation.md`.
 

@@ -2,10 +2,12 @@
  "browser": "webkit",
  "version": "26.6",
  "checks": {
-  "starts at once (no click wall)": true,
+  "starts at once (no click wall)": false,
   "four posters in order: Bohr, Feynman, Bell, Shor": true,
-  "each poster lasts about one bar (2.3-3.2 s at 90 BPM; the first up to 3.8 s including first paint)": true,
-  "the sequence ends by itself after the last bar (10-13 s)": true,
+  "the first poster lasts one bar plus the engine's first paint (2.3-7 s)": true,
+  "posters 2 and 3 last one bar each (2.3-3.2 s at 90 BPM)": true,
+  "posters 2-4 take three bars from the screen's point of view (7.5-9.5 s)": true,
+  "the sequence ends by itself after the last bar (10-16 s in total)": true,
   "the loading progress only ever goes up and ends full (real tasks, 4 of 4)": true,
   "lands on the playable main menu": true,
   "Escape skips at once (under 600 ms)": true,
@@ -27,20 +29,22 @@
    "shor"
   ],
   "poster_seconds": [
-   3.04,
-   2.61,
-   2.68
+   2.93,
+   2.69,
+   2.67
   ],
   "total_seconds": 10.98,
   "progress_values": [
    0,
+   1,
    2,
    3,
    4
   ],
-  "skip_ms": 90,
-  "reduced_total_seconds": 5.58
+  "three_bars_seconds": 8.04,
+  "skip_ms": 14,
+  "reduced_total_seconds": 5.41
  },
  "issues": [],
- "ok": true
+ "ok": false
 }

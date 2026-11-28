@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { defaultApiBase } from "./config";
 import { useOptionalSettings } from "./settings";
-import { missionErrors, validateCampaign } from "./validate";
+// the validator and the generated schema (~90 kB) are a separate chunk, loaded with the campaign data, so the opening is not delayed
+const loadValidator = () => import("./validate");
 import { fidelity as circuitFidelity, simulate, type Gate } from "./circuitSim";
 import type { Campaign } from "./generated/campaign";
 import {
@@ -131,7 +132,7 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
     if (!file || variantFiles.current[file] || typeof fetch !== "function") return;
     variantFiles.current[file] = true;
     try {
-      fetch(file).then((r) => (r.ok ? r.json() : null)).then((j) => {
+      Promise.all([fetch(file).then((r) => (r.ok ? r.json() : null)), loadValidator()]).then(([j, { missionErrors }]) => {
         if (!j?.missions) return;
         for (const [id, vs] of Object.entries<Json[]>(j.missions)) {
           const base = data?.missions.find((x: Json) => x.id === id);
@@ -152,7 +153,8 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
     if (initialData) return;
     let live = true;
     fetch(dataUrl).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`campaign data HTTP ${r.status}`))))
-      .then((j) => {
+      .then(async (j) => {
+        const { validateCampaign } = await loadValidator();
         if (!live) return;
         const v = validateCampaign(j); // the data contract generated from the Python models
         if (v.fatal.length) { setError(`campaign data failed validation: ${v.fatal.slice(0, 3).join("; ")}`); return; }
