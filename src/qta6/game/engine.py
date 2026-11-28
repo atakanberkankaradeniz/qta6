@@ -17,6 +17,7 @@ from typing import Any
 from ..correction.manual import DecodingInstance, GraphEdge, evaluate_correction
 from ..core.resources import ResourceError
 from .economy import MissionWallet
+from .grading import grade_live
 
 SAVE_SCHEMA = "qta6.save/2"
 LEGACY_SAVE_SCHEMAS = ("qta6.save/1",)  # migrated on load (v2 only adds the per-mission failure counter)
@@ -236,7 +237,7 @@ class Game:
         tp = len(true & sel)
         precision = tp / len(sel) if sel else 0.0
         recall = tp / len(true) if true else 1.0
-        res = {"precision": precision, "recall": recall, "success": sel == true, "score": round(100 * (precision + recall) / 2, 1),
+        res = {"precision": precision, "recall": recall, "success": sel == true, "score": grade_live(sel == true, 1.0),
                "revealed": {"hidden_fault": m["reference"]["hidden_fault_id"], "hidden_outcome": m["reference"]["hidden_outcome"],
                             "syndromes": m["reference"]["syndromes"]},
                "explanation": {"plain": "Every location whose fault flips exactly the fired checks is consistent with the alarm." if sel == true else
@@ -327,12 +328,18 @@ def finalize_decoding(res: dict, mode: str) -> dict:
         res["success"] = bool(res["valid"] and res["clears_syndrome"] and res["path_cost"] <= res["mwpm_cost"] + 1e-9)
     else:
         res["success"] = bool(res["valid"] and res["logically_correct"])
-    if res["valid"]:
-        res["score"] = round(100 * (0.6 * bool(res["logically_correct"]) + 0.2 * bool(res["clears_syndrome"])
-                                    + 0.2 * max(0.0, 1 - max(0.0, res["path_cost"] - res["mwpm_cost"]) / 3)), 1)
-    else:
-        res["score"] = 0.0
+    # success is the gate (qta6.game.grading): a failed correction scores 0; a passing one 60-100 by its cost efficiency against MWPM
+    eff = decoding_efficiency(res)
+    res["efficiency"] = round(eff, 4) if res["success"] else None
+    res["score"] = grade_live(res["success"], eff)
     return res
+
+
+def decoding_efficiency(res: dict) -> float:
+    """MWPM cost / your cost (1 when your correction is at least as light as MWPM's)."""
+    if not res.get("valid") or not res.get("path_cost"):
+        return 1.0
+    return min(1.0, res["mwpm_cost"] / res["path_cost"])
 
 
 def evaluate_decoding(instance: dict, hidden: dict, chosen: list[int]) -> dict:

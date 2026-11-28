@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Icon } from "../art";
-import { Conditions, Details, Explanation, Metric, OneLine, Panel, ProvenanceBadge, ScoreBreakdown, f3 } from "../components/common";
+import { Conditions, Details, Explanation, FailureReport, GradeLine, Metric, OneLine, Panel, ProvenanceBadge, ScoreBreakdown, f3 } from "../components/common";
 import { ScientificText } from "../math";
 import { ENDINGS, MISSION_NARRATIVE, speaker } from "../content/narrative";
 import type { Json } from "../engine";
@@ -36,8 +36,8 @@ export function baselineLines(mission: Json, last: Json): { label: string; value
     case "joint": case "integrated": {
       const b = mission.reference?.baselines;
       if (b) {
-        out.push({ label: "Your score", value: f3(last.score, 1) });
-        out.push({ label: `Random feasible plan (mean of ${b.random_feasible.n_draws} draws)`, value: f3(b.random_feasible.mean_score, 1) });
+        out.push({ label: "Your score (0 if a goal is missed)", value: f3(last.score, 1) });
+        out.push({ label: `Random feasible plan (mean of ${b.random_feasible.n_draws} draws; success rate ${(100 * b.random_feasible.success_rate).toFixed(0)} %)`, value: f3(b.random_feasible.mean_score, 1) });
         out.push({ label: "Greedy sequential baseline", value: f3(b.greedy_sequential.score, 1) });
         out.push({ label: "Best enumerated plan (optimal only within the enumerated plans)", value: f3(b.best_enumerated.score, 1) });
       }
@@ -90,11 +90,12 @@ export function ResultScreen({ success }: { success: boolean }) {
       {integrated && <RestorationBoard last={last} />}
       {integrated && <p className="panel" style={{ marginTop: 12 }}>{success ? ENDINGS.success : partial ? ENDINGS.partial : ENDINGS.failure}</p>}
       <Panel title="Result" accent={success ? "success" : "warning"}>
+        <GradeLine outcome={last} />
         <Conditions items={last.conditions} />
+        <FailureReport outcome={last} />
         {last.explanation?.plain && <OneLine><ScientificText text={last.explanation.plain} /></OneLine>}
         <div className="metrics">
-          <Metric label="score this attempt" value={f3(last.score, 1)} hint="pedagogical score (game-design weights)" />
-          {rec && <Metric label="best score" value={f3(rec.best_score, 1)} />}
+          {rec && <Metric label="best score (passing attempts only)" value={f3(rec.best_score, 1)} />}
           <Metric label="runs this attempt" value={history.length} />
         </div>
       </Panel>

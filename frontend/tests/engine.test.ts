@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  CREDIT_PRICES, TRANSITIONS, canAfford, charge, creditCost, emptyProgress, evaluateCorrection, isUnlocked, loadProgress, newWallet,
+  CREDIT_PRICES, TRANSITIONS, canAfford, charge, creditCost, decodingEfficiency, emptyProgress, gradeLive, evaluateCorrection, isUnlocked, loadProgress, newWallet,
   saveProgress, validateProgress,
 } from "../src/engine";
 
@@ -22,6 +22,10 @@ describe("cross-language conformance with the Python engine", () => {
         expect(r.logically_correct, JSON.stringify(v)).toBe(v.expected.logically_correct);
         expect(r.path_cost!).toBeCloseTo(v.expected.path_cost, 9);
       }
+      // grading conformance: success is the gate, a passing correction scores 60-100 by cost efficiency (qta6.game.grading)
+      const success = v.mode === "reproduce" ? r.valid && r.clears_syndrome && (r.path_cost ?? 1e9) <= ref.mwpm_cost + 1e-9 : r.valid && !!r.logically_correct;
+      expect(success, JSON.stringify(v)).toBe(v.expected.success);
+      expect(gradeLive(success, decodingEfficiency(r.valid, r.path_cost, ref.mwpm_cost)), JSON.stringify(v)).toBe(v.expected.score);
     }
   });
 

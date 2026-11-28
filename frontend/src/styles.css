@@ -272,3 +272,10 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .path { overflow-wrap:anywhere; word-break:break-all; }
 /* Touch: every control at least 44 x 44 CSS px on touch devices and narrow screens (WCAG 2.2 asks for 24 px at AA; 44 px is the common touch guideline) */
 @media (pointer:coarse), (max-width:700px) { button, .skip-link, .tab, summary { min-height:44px; } .topbar .brand { min-height:44px; } button.small { min-height:44px; } button.link { min-height:44px; display:inline-flex; align-items:center; } input[type=range], select { min-height:44px; } input[type=checkbox], input[type=radio] { width:24px; height:24px; } }
+/* grading: mission result vs efficiency, missed goals and resource use */
+.cond-value { color:var(--muted); font-family:var(--font-mono); font-size:.85em; }
+.failure-report { border-left:3px solid var(--orange, #FF8A45); padding:4px 10px; margin:8px 0; }
+.use-bars { list-style:none; padding:0; margin:6px 0; display:grid; gap:4px; }
+.use-bars li { display:grid; grid-template-columns:minmax(120px,1fr) auto 90px; gap:8px; align-items:center; font-size:.85rem; }
+.use-bars .meter { height:6px; background:#232a58; border-radius:3px; overflow:hidden; } .use-bars .meter > i { display:block; height:100%; background:var(--cyan); }
+.use-bars .meter.over > i { background:#FF2D95; }

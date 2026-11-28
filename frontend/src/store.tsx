@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { defaultApiBase } from "./config";
 import { useOptionalSettings } from "./settings";
 import {
-  canAfford, canGo, charge, creditCost, DEMO_IDS, DEMO_KEY, emptyProgress, evaluateCorrection, isUnlocked, loadProgress, newWallet, outcomeUnits,
+  canAfford, canGo, charge, creditCost, decodingEfficiency, gradeLive, DEMO_IDS, DEMO_KEY, emptyProgress, evaluateCorrection, isUnlocked, loadProgress, newWallet, outcomeUnits,
   safeStorage, saveProgress, SAVE_KEY, validateProgress, type GameState, type Json, type Progress, type Wallet,
 } from "./engine";
 
@@ -220,9 +220,9 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
       const mode = m.ui.mode;
       const res: Json = { ...ev, mwpm_cost: ref.mwpm_cost, mwpm_logical_correct: ref.mwpm_logical === ref.hidden_logical_flip, instance: instanceId };
       res.success = mode === "reproduce" ? ev.valid && ev.clears_syndrome && (ev.path_cost ?? 1e9) <= ref.mwpm_cost + 1e-9 : ev.valid && !!ev.logically_correct;
-      res.score = ev.valid
-        ? Math.round(10 * 100 * (0.6 * (ev.logically_correct ? 1 : 0) + 0.2 * (ev.clears_syndrome ? 1 : 0) + 0.2 * Math.max(0, 1 - Math.max(0, (ev.path_cost ?? 0) - ref.mwpm_cost) / 3))) / 10
-        : 0;
+      const eff = decodingEfficiency(ev.valid, ev.path_cost, ref.mwpm_cost);
+      res.efficiency = res.success ? Math.round(eff * 1e4) / 1e4 : null;
+      res.score = gradeLive(res.success, eff);
       res.explanation = correctionFeedback(res);
       res.reference_revealed = { hidden_logical_flip: ref.hidden_logical_flip, mwpm_edges: ref.mwpm_edges, equivalent: ref.equivalent_correct_example,
                                  logical_trap: ref.syndrome_clearing_but_logically_wrong_example, class_probabilities: ref.class_probabilities };
@@ -245,7 +245,7 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
       const ok = selected.length === truth.length && tp === truth.length;
       return {
         units: {}, out: {
-          precision, recall, success: ok, score: Math.round(10 * 100 * (precision + recall) / 2) / 10,
+          precision, recall, success: ok, score: gradeLive(ok, 1),
           revealed: { hidden_fault: m.reference.hidden_fault_id, hidden_outcome: m.reference.hidden_outcome, syndromes: m.reference.syndromes },
           explanation: {
             plain: ok ? "Every location whose fault flips exactly the fired checks is consistent with the alarm." : "Some selected locations do not produce this syndrome, or some consistent locations were missed.",

@@ -34,6 +34,7 @@ from ..game import feedback as fb
 from ..game.economy import CREDIT_PRICES, credit_cost
 from ..game.engine import TRANSITIONS, evaluate_decoding, finalize_decoding
 from ..game.missions import DISTRICTS, GLOSSARY, MISSIONS
+from ..game.grading import grade_table
 from ..game.scoring import Component, higher_better, lower_better, score_from_components
 from ..mitigation.experiments import (Strategy, evaluate_strategy, make_task, prepare_task_data)
 from ..noise.aer_builder import build_aer_noise_model
@@ -87,8 +88,12 @@ def noise_info(name: str) -> dict:
 # generic scoring helpers
 # =================================================================================================
 
-def cond(id: str, text: str, met: bool) -> dict:
-    return {"id": id, "text": text, "met": bool(met)}
+def cond(id: str, text: str, met: bool, value: str | None = None) -> dict:
+    """A success condition; ``value`` is the measured quantity in words (shown next to a missed goal)."""
+    d = {"id": id, "text": text, "met": bool(met)}
+    if value is not None:
+        d["value"] = value
+    return d
 
 
 # =================================================================================================
@@ -147,6 +152,7 @@ def build_experiment_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
                     est = {"observable": basis, "value": corr, "ideal": ideal, "stderr": se, "sigma_from_ideal": dev}
                     success = dev >= cfg["sigma_goal"]
                     summary = f"<{basis}> = {corr:+.3f} (ideal {ideal:+.0f})"
+                    conds = [cond("deviation", rf"Deviation from the ideal $\ge {cfg['sigma_goal']:g}$ standard errors", success, f"yours: {dev:.1f} standard errors")]
                 else:
                     ones = sum(v for k, v in counts.items() if k == "1") / shots
                     if mode == "bitflip":
@@ -158,6 +164,7 @@ def build_experiment_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
                                "wilson95": [lo, hi]}
                         success = half <= cfg["tolerance"]
                         summary = f"P(1) = {p1:.3f}, 95% Wilson interval [{lo:.3f}, {hi:.3f}]"
+                        conds = [cond("precision", rf"95% interval narrower than $\pm {cfg['tolerance']}$", success, f"yours: ±{half:.3f}")]
                     else:
                         if basis == "Z":
                             val, ideal = 1 - 2 * ones, 0.0  # <Z> of |+> is 0 in both ideal and noisy cases
@@ -169,12 +176,13 @@ def build_experiment_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
                         est = {"observable": f"<{basis}>", "value": val, "ideal": ideal, "stderr": se, "sigma_from_ideal": dev}
                         success = dev >= cfg["sigma_goal"]
                         summary = f"<{basis}> = {val:+.3f} (ideal {ideal:+.0f})"
+                        conds = [cond("deviation", rf"Deviation from the ideal $\ge {cfg['sigma_goal']:g}$ standard errors", success, f"yours: {dev:.1f} standard errors")]
                 cap = m["resources"]["caps"]["shots"]
                 sc = score_from_components([Component("goal reached", float(success), float(success), 0.7, "statistical", "a single run; sigma-based criterion"),
                                             Component("shot efficiency", shots, lower_better(shots, 0, cap), 0.3, "deterministic rule")])
                 outcomes[f"{basis}|{shots}|{run}"] = {
                     "counts": counts, "shots": shots, "basis": basis, "estimate": est, "summary": summary, "score": sc["score"], "score_breakdown": sc,
-                    "success": bool(success), "resources": {"shots": shots}, "result_kind": "monte_carlo",
+                    "success": bool(success), "conditions": conds, "resources": {"shots": shots}, "result_kind": "monte_carlo",
                     "seed": seed,
                     "explanation": {
                         "plain": ("Success: this measurement revealed the error." if success else
@@ -208,6 +216,7 @@ def build_repetition_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
                 plain = "That recovery does not match the error; the logical state is damaged."
             sc = score_from_components([Component("logical fidelity after recovery", o.logical_fidelity_after_recovery, o.logical_fidelity_after_recovery, 1.0, "exact")])
             outcomes[key] = {"instance": inst["id"], "recovery": rec, "injected_error": inst["error"], "score": sc["score"], "score_breakdown": sc,
+                             "conditions": [cond("restored", "Logical state restored with fidelity 1", o.corrected, f"fidelity {o.logical_fidelity_after_recovery:.3f}")],
                              "syndrome": list(base.syndrome), "fidelity": o.logical_fidelity_after_recovery,
                              "corrected": o.corrected, "success": o.corrected, "result_kind": "exact_numerical",
                              "explanation": {"plain": plain, "scientific": "The repetition code corrects single X errors only; Z errors act as logical Z and are undetected.",
@@ -280,22 +289,28 @@ def detection_table(cfg: dict, m: dict) -> tuple[dict, dict, dict]:
         b = base[o["mode"]]
         within = o["ancilla_qubits"] <= cap_anc and o["extra_two_qubit_gates"] <= cap_gates
         fps = o["postselected_fidelity"]
-        conds = [cond("valid", "All checks valid for the actual circuit", o["validity"]["checks_valid"]),
-                 cond("budget", rf"Within budget ($\le {cap_anc}$ ancillas, $\le {cap_gates}$ extra two-qubit gates)", within)]
+        conds = [cond("valid", "All checks valid for the actual circuit", o["validity"]["checks_valid"],
+                      None if o["validity"]["checks_valid"] else "at least one sentinel no longer checks a stabilizer"),
+                 cond("budget", rf"Within budget ($\le {cap_anc}$ ancillas, $\le {cap_gates}$ extra two-qubit gates)", within,
+                      f"yours: {o['ancilla_qubits']} ancillas, {o['extra_two_qubit_gates']} extra gates")]
         # The improvement condition is ALWAYS evaluated, including for the zero-check (unprotected) configuration:
         # an earlier version skipped it when no checks were placed, so "do nothing" won the improvement missions.
         gain = (fps - b["unprotected_fidelity"]) if fps is not None else float("-inf")
         conds.append(cond("gain", (f"Fidelity not below the unprotected circuit" if cfg.get("no_worse_than_baseline") else
                                    rf"Fidelity beats the unprotected circuit by more than ${cfg['min_gain']}$"),
-                          gain >= -1e-9 if cfg.get("no_worse_than_baseline") else gain > cfg["min_gain"]))
-        conds.append(cond("acceptance", rf"Acceptance $\kappa\ge {cfg['min_acceptance']}$", o["acceptance"] >= cfg["min_acceptance"]))
+                          gain >= -1e-9 if cfg.get("no_worse_than_baseline") else gain > cfg["min_gain"],
+                          f"yours: {gain + 0.0:+.4f} against the unprotected circuit".replace("-0.0000", "+0.0000") if fps is not None else "no shot accepted"))
+        conds.append(cond("acceptance", rf"Acceptance $\kappa\ge {cfg['min_acceptance']}$", o["acceptance"] >= cfg["min_acceptance"],
+                          f"yours: κ = {o['acceptance']:.3f}"))
         if cfg.get("target_fidelity") is not None:
-            conds.append(cond("target", rf"Post-selected fidelity $F_{{\mathrm{{ps}}}}\ge {cfg['target_fidelity']}$", fps is not None and fps >= cfg["target_fidelity"]))
+            conds.append(cond("target", rf"Post-selected fidelity $F_{{\mathrm{{ps}}}}\ge {cfg['target_fidelity']}$", fps is not None and fps >= cfg["target_fidelity"],
+                              f"yours: F = {fps:.4f}" if fps is not None else "no shot accepted"))
         if cfg.get("require_efficient"):
             cheaper = [r for r in raw.values() if r.get("feasible") and r["validity"]["checks_valid"] and r.get("postselected_fidelity") is not None
                        and r["postselected_fidelity"] >= cfg["target_fidelity"] and r["acceptance"] >= cfg["min_acceptance"]
                        and r["ancilla_qubits"] < o["ancilla_qubits"] and r["mode"] == o["mode"]]
-            conds.append(cond("efficient", "No cheaper (fewer ancillas) candidate also meets the targets", not cheaper))
+            conds.append(cond("efficient", "No cheaper (fewer ancillas) candidate also meets the targets", not cheaper,
+                              f"a plan with {min(r['ancilla_qubits'] for r in cheaper)} ancillas also meets them" if cheaper else None))
         comps = [
             Component("post-selected fidelity", fps, higher_better(fps or 0, b["unprotected_fidelity"], max(f_max, b["unprotected_fidelity"] + 1e-6)), 0.35, "exact",
                       "normalized between the unprotected fidelity and the best fidelity in this scenario"),
@@ -427,12 +442,15 @@ def build_mitigation_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
         s = o["summary"]
         conds = []
         if "target_ratio" in cfg:
-            conds.append(cond("mse", rf"$\mathrm{{MSE}}\le {cfg['target_ratio']}\times$ the unmitigated MSE", s["mse"] <= cfg["target_ratio"] * base["mse"]))
+            conds.append(cond("mse", rf"$\mathrm{{MSE}}\le {cfg['target_ratio']}\times$ the unmitigated MSE", s["mse"] <= cfg["target_ratio"] * base["mse"],
+                              f"yours: {s['mse'] / base['mse']:.2f}x the unmitigated MSE"))
         if cfg.get("target") == "bias_half":
-            conds.append(cond("bias", r"$|\mathrm{bias}|<\tfrac{1}{2}|\mathrm{bias}_{\mathrm{unmit}}|$ (less than half of the unmitigated bias)", abs(s["bias"]) < 0.5 * abs(base["bias"])))
+            conds.append(cond("bias", r"$|\mathrm{bias}|<\tfrac{1}{2}|\mathrm{bias}_{\mathrm{unmit}}|$ (less than half of the unmitigated bias)", abs(s["bias"]) < 0.5 * abs(base["bias"]),
+                              f"yours: |bias| {abs(s['bias']):.4f}, unmitigated {abs(base['bias']):.4f}"))
         if "baseline_alloc" in cfg:
             uni = next(v for v in out.values() if v.get("choice", {}).get("alloc") == "uniform")
-            conds.append(cond("beats_uniform", "MSE below uniform allocation", s["mse"] < uni["summary"]["mse"] and o["choice"]["alloc"] != "uniform"))
+            conds.append(cond("beats_uniform", "MSE below uniform allocation", s["mse"] < uni["summary"]["mse"] and o["choice"]["alloc"] != "uniform",
+                              f"yours: {s['mse']:.3g}, uniform {uni['summary']['mse']:.3g}"))
         comps = [Component("MSE vs unmitigated", s["mse"], lower_better(s["mse"] / base["mse"], 0.0, 1.5), 0.6, "statistical",
                            f"{meta['trials']} independent trials, same total shots"),
                  Component(r"$|\mathrm{bias}|$", abs(s["bias"]), lower_better(abs(s["bias"]), 0.0, abs(base["bias"]) * 1.2 + 1e-12), 0.2, "statistical"),
@@ -529,8 +547,9 @@ def build_distance_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
     best_d = min((d for d in rows if feas[d]), key=lambda d: rows[d]["p_logical"], default=None)
     outcomes = {}
     for d, r in rows.items():
-        conds = [cond("budget", f"Within the {cfg['qubit_budget']}-qubit budget", feas[d]),
-                 cond("target", rf"Logical failure $p_L\le {cfg['target_pl'] * 100:.1f}\%$ (the 95% upper bound is used)", r["wilson95"][1] <= cfg["target_pl"])]
+        conds = [cond("budget", f"Within the {cfg['qubit_budget']}-qubit budget", feas[d], f"yours: {r['physical_qubits']} physical qubits"),
+                 cond("target", rf"Logical failure $p_L\le {cfg['target_pl'] * 100:.1f}\%$ (the 95% upper bound is used)", r["wilson95"][1] <= cfg["target_pl"],
+                      f"yours: p_L = {100 * r['p_logical']:.3f}%, 95% upper bound {100 * r['wilson95'][1]:.3f}%")]
         comps = [Component("logical failure", r["p_logical"], lower_better(r["p_logical"], 0.0, 0.03), 0.5, "statistical", "Monte Carlo; Wilson interval shown"),
                  Component("qubit-rounds", r["qubit_rounds"], lower_better(r["qubit_rounds"], 0, 700), 0.3, "exact"),
                  Component("decoder workload (matching-graph edges)", r["matching_edges"], lower_better(r["matching_edges"], 0, 2500), 0.2, "exact",
@@ -560,10 +579,13 @@ def build_optimization_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
     for k, o in outcomes.items():
         if not o.get("feasible") or o.get("score") is None:
             continue
-        conds = [cond("feasible", rf"Feasible ($\le {cfg['cap_ancilla']}$ ancillas, valid checks)", o["within_budget"] and o["validity"]["checks_valid"]),
-                 cond("efficient", "Pareto-efficient among feasible candidates", o["on_pareto_front"] and o["within_budget"])]
+        conds = [cond("feasible", rf"Feasible ($\le {cfg['cap_ancilla']}$ ancillas, valid checks)", o["within_budget"] and o["validity"]["checks_valid"],
+                      f"yours: {o['ancilla_qubits']} ancillas"),
+                 cond("efficient", "Pareto-efficient among feasible candidates", o["on_pareto_front"] and o["within_budget"],
+                      f"dominated by {', '.join(o['dominated_by'][:2])}" if o.get("dominated_by") else None)]
         if "min_fidelity" in cfg:
-            conds.append(cond("fidelity", rf"Fidelity $\ge {cfg['min_fidelity']}$", o["postselected_fidelity"] is not None and o["postselected_fidelity"] >= cfg["min_fidelity"]))
+            conds.append(cond("fidelity", rf"Fidelity $\ge {cfg['min_fidelity']}$", o["postselected_fidelity"] is not None and o["postselected_fidelity"] >= cfg["min_fidelity"],
+                              f"yours: F = {o['postselected_fidelity']:.4f}" if o["postselected_fidelity"] is not None else "no shot accepted"))
         o["conditions"] = conds
         o["success"] = all(c["met"] for c in conds)
         objs = [Objective("fps", "max"), Objective("kappa", "max"), Objective("extra2q", "min"), Objective("anc", "min")]
@@ -611,8 +633,8 @@ def build_drift_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
             extra = {"shots": cal_cost, "calibration_refresh": 1} if bought else {}
             credits = credit_cost({"shots": total, **({"calibration_refresh": 1} if bought else {})})
             dom = dominated_by(Candidate(k, {"mse": mse, "gates": src["resources"]["two_qubit_gates"]}), cands, objs)
-            conds = [cond("regret", r"Regret $\le 15\%$ of the best achievable true MSE", reg_ratio <= 0.15),
-                     cond("not_dominated", "Not dominated under the true noise", not dom)]
+            conds = [cond("regret", r"Regret $\le 15\%$ of the best achievable true MSE", reg_ratio <= 0.15, f"yours: {100 * reg_ratio:.0f}%"),
+                     cond("not_dominated", "Not dominated under the true noise", not dom, f"dominated by {', '.join(dom[:2])}" if dom else None)]
             outcomes[f"{k}#{'fresh' if bought else 'stale'}"] = {
                 "key": k, "bought_calibration": bought, "estimated_summary": old_t[k]["summary"], "true_summary": src["summary"],
                 "true_resources": src["resources"], "regret_ratio": reg_ratio, "absolute_regret_mse": abs_regret, "best_mse_reference": ref_best,
@@ -679,11 +701,14 @@ def build_joint_mission(m: dict, size: dict, integrated: bool = False) -> tuple[
                 det_ok = dobj["postselected_fidelity"] >= dcfg["min_fidelity"] and dobj["acceptance"] >= dcfg["min_acceptance"]
                 mit_ok = mrow["mse_ratio"] <= mcfg["target_ratio"]
                 cor_ok = (cor[d]["wilson95"][1] <= cfg["correction"]["target_pl"]) if d else True
-                conds = [cond("budget", "Within the shared budget (ancillas, shots, qubits, credits)", feas),
-                         cond("detection", rf"Detection fidelity $\ge {dcfg['min_fidelity']}$ with acceptance $\ge {dcfg['min_acceptance']}$", det_ok),
-                         cond("mitigation", rf"Estimation $\mathrm{{MSE}}\le {mcfg['target_ratio']}\times$ unmitigated", mit_ok)]
+                conds = [cond("budget", "Within the shared budget (ancillas, shots, qubits, credits)", feas,
+                              f"yours: {k_anc} ancillas, {shots} shots" + (f", {qubits} qubits" if qcap else "") + (f", {credits:.1f} credits" if ccap else "")),
+                         cond("detection", rf"Detection fidelity $\ge {dcfg['min_fidelity']}$ with acceptance $\ge {dcfg['min_acceptance']}$", det_ok,
+                              f"yours: F = {dobj['postselected_fidelity']:.3f}, κ = {dobj['acceptance']:.2f}"),
+                         cond("mitigation", rf"Estimation $\mathrm{{MSE}}\le {mcfg['target_ratio']}\times$ unmitigated", mit_ok, f"yours: {mrow['mse_ratio']:.2f}x")]
                 if d:
-                    conds.append(cond("correction", rf"Logical failure $p_L\le {cfg['correction']['target_pl'] * 100:.1f}\%$", cor_ok))
+                    conds.append(cond("correction", rf"Logical failure $p_L\le {cfg['correction']['target_pl'] * 100:.1f}\%$", cor_ok,
+                                      f"yours: d = {d}, 95% upper bound {100 * cor[d]['wilson95'][1]:.3f}%"))
                 margins = [higher_better(dobj["postselected_fidelity"], 0.9, 1.0), lower_better(mrow["mse_ratio"], 0.0, 1.5)]
                 if d:
                     margins.append(lower_better(cor[d]["p_logical"], 0.0, 0.03))
@@ -711,6 +736,7 @@ def build_joint_mission(m: dict, size: dict, integrated: bool = False) -> tuple[
                     "mitigation_metrics": mrow, "correction": cor.get(d) if d else None,
                     "totals": {"qubits": qubits, "shots": shots, "credits": credits}, "conditions": conds,
                     "success": feas and all(c["met"] for c in conds), "score": sc["score"], "score_breakdown": sc}
+    grade_table(rows, dict(m["resources"]["caps"]), m["resources"].get("credits"), credit_cost)
     feas_rows = {k: r for k, r in rows.items() if r["feasible"]}
     winners = [k for k, r in feas_rows.items() if r["success"]]
     rng = np.random.default_rng(0)
@@ -780,6 +806,8 @@ def build_campaign(profile: str = "standard", only: list[str] | None = None, pro
         for o in outcomes.values():  # every executed action exports the resource units it consumes (single source of truth)
             if o.get("feasible") is not False and "units" not in o:
                 o["units"] = _units({"kind": m["kind"]}, o)
+        if outcomes:  # mission result first, efficiency among passing plans second (qta6.game.grading)
+            ref["grading"] = grade_table(outcomes, dict(m["resources"]["caps"]), m["resources"].get("credits"), credit_cost)
         entry = {k: v for k, v in m.items() if k != "config"}
         entry["noise"] = noise_info(m["noise_profile"])
         entry["provenance"] = {"kind": "precomputed", "result_kinds": sorted({o.get("result_kind") for o in outcomes.values() if o.get("result_kind")} or {"exact_numerical"}),

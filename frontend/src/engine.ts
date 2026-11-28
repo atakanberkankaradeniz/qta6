@@ -196,6 +196,18 @@ export function evaluateCorrection(edges: Edge[], events: number[], chosen: numb
            path_cost: cost, predicted_logical_flip: obs, residual };
 }
 
+// ---- grading (mirrors qta6.game.grading: success is the gate, efficiency is ranked only among passing plans) ----
+export const PASS_FLOOR = 60;
+/** 0 for a failed attempt; 60-100 for a passing one (60 + 40 x efficiency). */
+export function gradeLive(success: boolean, efficiency: number): number {
+  return success ? Math.round(10 * (PASS_FLOOR + (100 - PASS_FLOOR) * Math.max(0, Math.min(1, efficiency)))) / 10 : 0;
+}
+/** MWPM cost / your cost, capped at 1 (mirrors qta6.game.engine.decoding_efficiency). */
+export function decodingEfficiency(valid: boolean, pathCost: number | null, mwpmCost: number): number {
+  if (!valid || !pathCost) return 1;
+  return Math.min(1, mwpmCost / pathCost);
+}
+
 // ---- action keys -----------------------------------------------------------------------------------
 export const keyOf = (parts: (string | number)[]) => parts.join("|");
 

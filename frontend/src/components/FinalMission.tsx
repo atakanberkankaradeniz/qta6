@@ -135,7 +135,7 @@ export function FinalMission() {
               <div className="metrics">
                 <Metric label="detection: raw shots" value={out.detection.raw_shots} />
                 <Metric label="qubits / shots / credits" value={`${out.totals.qubits} / ${out.totals.shots} / ${out.totals.credits.toFixed(1)}`} />
-                <Metric label="plan score (pedagogical, separate from the three outcomes)" value={f3(out.score, 1)} hint="game-design weights, not a physical quantity" />
+                <Metric label="plan score (0 unless every goal is met; then 60-100 by efficiency)" value={f3(out.score, 1)} hint="game-design weights, not a physical quantity" />
               </div>
               <ProvenanceBadge kind="monte_carlo" />
             </Details>

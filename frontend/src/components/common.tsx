@@ -151,10 +151,50 @@ export function Conditions({ items }: { items?: Json[] }) {
       {items.map((c) => (
         <li key={c.id} className={c.met ? "ok" : "bad"}>
           <Icon name={c.met ? "check" : "cross"} label={c.met ? "met" : "not met"} />
-          <span><span className="sr-only">{c.met ? "Met: " : "Not met: "}</span><ScientificText text={c.text} /></span>
+          <span><span className="sr-only">{c.met ? "Met: " : "Not met: "}</span><ScientificText text={c.text} />{c.value && <span className="cond-value"> — {c.value}</span>}</span>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Mission result and efficiency are two separate indicators (qta6.game.grading): a missed goal scores 0, a passing plan 60-100 by its efficiency. */
+export function GradeLine({ outcome }: { outcome: Json }) {
+  const g = outcome.goals as { met: number; total: number } | undefined;
+  const ok = !!outcome.success;
+  return (
+    <div className="metrics grade-line">
+      <Metric label="mission result" value={ok ? "passed" : "failed"} tone={ok ? "good" : "bad"} hint="Every scientific goal and every budget condition must be met." />
+      {g && <Metric label="goals met" value={`${g.met} / ${g.total}`} tone={g.met === g.total ? "good" : "warn"} />}
+      <Metric label={ok ? "efficiency among passing plans" : "efficiency"} value={ok && typeof outcome.efficiency === "number" ? `${Math.round(100 * outcome.efficiency)} %` : "—"}
+        hint={ok ? "This plan's quality relative to the best passing plan of this mission." : "Efficiency is only ranked among plans that pass: a cheaper plan that misses a goal earns nothing."} />
+      <Metric label="score" value={typeof outcome.score === "number" ? outcome.score.toFixed(1) : "—"} tone={ok ? "good" : "bad"}
+        hint="0 when a goal is missed; 60 to 100 for a passing plan (60 + 40 x efficiency). Game-design rule, not a physical quantity." />
+    </div>
+  );
+}
+
+const fmtNum = (x: number) => (Math.abs(x) >= 100 ? Math.round(x).toString() : String(Math.round(x * 100) / 100));
+
+/** For a failed attempt: which goals were missed (with the measured value) and what the plan spent against the budget. */
+export function FailureReport({ outcome }: { outcome: Json }) {
+  if (outcome.success || (!outcome.explanation?.verdict && !outcome.resource_use?.length)) return null;
+  const use: Json[] = outcome.resource_use ?? [];
+  return (
+    <div className="failure-report">
+      {outcome.explanation?.verdict && <p><ScientificText text={outcome.explanation.verdict} /></p>}
+      {use.length > 0 && (
+        <ul className="use-bars" aria-label="Resources used against the budget">
+          {use.map((r) => (
+            <li key={r.resource}>
+              <span className="ul">{r.label}</span>
+              <span className="mono">{fmtNum(r.used)}{r.cap ? ` / ${fmtNum(r.cap)}` : ""}</span>
+              {r.cap ? <span className={`meter ${r.used > r.cap ? "over" : ""}`} aria-hidden="true"><i style={{ width: `${Math.min(100, (100 * r.used) / r.cap)}%` }} /></span> : <span className="muted small">no cap</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -162,7 +202,7 @@ export function ScoreBreakdown({ sb }: { sb?: Json }) {
   if (!sb?.components) return null;
   return (
     <details>
-      <summary>Why this score? (weights are game-design choices, not physical constants)</summary>
+      <summary>Plan quality: how passing plans are ranked (weights are game-design choices, not physical constants)</summary>
       <div className="tbl-wrap" tabIndex={0} role="region" aria-label="Score breakdown (scrollable)"><table className="tbl"><thead><tr><th>component</th><th>value</th><th>weight</th><th>contribution</th><th>kind</th></tr></thead>
         <tbody>
           {sb.components.map((c: Json) => (
@@ -189,6 +229,7 @@ export function ResultPanel({ outcome }: { outcome: Json | null }) {
         <ProvenanceBadge kind={outcome.result_kind} />
       </div>
       <Conditions items={outcome.conditions} />
+      <FailureReport outcome={outcome} />
       {outcome.explanation?.plain && <OneLine><ScientificText text={outcome.explanation.plain} /></OneLine>}
       {state === "scientific_analysis" && (
         <div className="row">
