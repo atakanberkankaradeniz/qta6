@@ -1,0 +1,49 @@
+{
+ "browser": "chromium",
+ "version": "153.0.8010.12",
+ "checks": {
+  "starts at once (no click wall)": true,
+  "four posters in order: Bohr, Feynman, Bell, Shor": true,
+  "the first poster lasts one bar plus the engine's first paint (2.3-7 s)": true,
+  "posters 2 and 3 last one bar each (2.3-3.2 s at 90 BPM)": true,
+  "posters 2-4 take three bars from the screen's point of view (7.5-9.5 s)": true,
+  "the sequence ends by itself after the last bar (10-16 s in total)": true,
+  "the loading progress only ever goes up and ends full (real tasks, 4 of 4)": true,
+  "lands on the playable main menu": true,
+  "Escape skips at once (under 600 ms)": true,
+  "the menu is there after the skip": true,
+  "the opening is not replayed on reload in the same session": true,
+  "the Skip button works": true,
+  "reduced motion: still posters (no camera animation)": true,
+  "reduced motion: shorter (under 8 s) and the same four posters": true,
+  "phone: the portrait is horizontally inside the screen (the slow camera may bleed the shoulders off the bottom edge)": true,
+  "phone: the title is readable inside the screen and above the portrait": true,
+  "phone: no horizontal overflow": true,
+  "phone: a tap skips": true
+ },
+ "measured": {
+  "scene_order": [
+   "bohr",
+   "feynman",
+   "bell",
+   "shor"
+  ],
+  "poster_seconds": [
+   2.74,
+   2.67,
+   2.67
+  ],
+  "total_seconds": 10.74,
+  "progress_values": [
+   0,
+   1,
+   2,
+   4
+  ],
+  "three_bars_seconds": 8,
+  "skip_ms": 33,
+  "reduced_total_seconds": 5.29
+ },
+ "issues": [],
+ "ok": true
+}
