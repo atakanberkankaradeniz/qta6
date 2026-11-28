@@ -36,8 +36,12 @@ export function monitoredRegions(gates: Json[], nData: number, nq: number): { an
   return out;
 }
 
-export function CircuitView({ gates, nData, nAncilla = 0, selected = [], onToggle, showRegions = false, playKey, fired }:
-  { gates: Json[]; nData: number; nAncilla?: number; selected?: number[]; onToggle?: (q: number) => void; showRegions?: boolean; playKey?: number | string; fired?: number[] }) {
+/** A small labelled marker on a wire at a (possibly fractional) column: the injected error, the propagated Pauli, or an alarm. */
+export interface Mark { q: number; col: number; label: string; tone: "inject" | "pauli" | "alarm" }
+const MARK_FILL = { inject: "#FF2D95", pauli: "#FFC857", alarm: "#FF2D95" } as const;
+
+export function CircuitView({ gates, nData, nAncilla = 0, selected = [], onToggle, showRegions = false, playKey, fired, marks = [] }:
+  { gates: Json[]; nData: number; nAncilla?: number; selected?: number[]; onToggle?: (q: number) => void; showRegions?: boolean; playKey?: number | string; fired?: number[]; marks?: Mark[] }) {
   const { reducedMotion } = useSettings();
   const nq = nData + nAncilla;
   const { colOf, cols } = schedule(gates, nq);
@@ -78,7 +82,7 @@ export function CircuitView({ gates, nData, nAncilla = 0, selected = [], onToggl
               <line x1={PAD_L - 8} x2={W - 10} y1={y(q)} y2={y(q)} stroke={anc ? "#00E5FF" : "#6b7399"} strokeWidth={1.5} />
               <g className={interactive ? "edge-target" : undefined} onClick={() => interactive && onToggle!(q)} tabIndex={interactive ? 0 : undefined}
                  onKeyDown={(e) => { if (interactive && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onToggle!(q); } }}
-                 role={interactive ? "button" : undefined} aria-label={anc ? `ancilla ${q - nData}` : `q${q}: toggle sentinel on qubit ${q}`} aria-pressed={interactive ? sel : undefined}>
+                 role={interactive ? "button" : undefined} aria-label={anc ? `ancilla ${q - nData}` : interactive ? `q${q}: toggle sentinel on qubit ${q}` : `qubit ${q}`} aria-pressed={interactive ? sel : undefined}>
                 {interactive && <rect x={0} y={y(q) - 22} width={60} height={44} fill="transparent" />}{/* 44 px touch target around the 30 px label */}
                 <rect className="hit" x={4} y={y(q) - 15} width={52} height={30} rx={7} fill={sel ? "#FF2D95" : anc ? "#0e2a33" : "#1a2040"} stroke={sel ? "#FF2D95" : anc ? "#00E5FF" : "#3A4488"} strokeWidth={interactive ? 1.5 : 1} />
                 <text x={30} y={y(q) + 5} textAnchor="middle" fill={sel ? "#12081f" : "#F1F5F9"} fontSize={12} fontFamily="JetBrains Mono, monospace">{anc ? `a${q - nData}` : `q${q}`}</text>
@@ -115,6 +119,13 @@ export function CircuitView({ gates, nData, nAncilla = 0, selected = [], onToggl
             </g>
           );
         })}
+        {marks.map((m, i) => (
+          <g key={`m${i}`} aria-hidden="true">
+            {m.tone === "inject" ? <circle cx={x(m.col)} cy={y(m.q)} r={13} fill="none" stroke={MARK_FILL.inject} strokeWidth={2.5} strokeDasharray="3 2" />
+              : <rect x={x(m.col) - 9} y={y(m.q) - 9} width={18} height={18} rx={4} fill={MARK_FILL[m.tone]} stroke="#0B1020" />}
+            <text x={x(m.col)} y={y(m.q) + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill={m.tone === "inject" ? "#FF2D95" : "#0B1020"} fontFamily="JetBrains Mono, monospace">{m.label}</text>
+          </g>
+        ))}
         {ph !== null && <line x1={PAD_L + ph * GATE_W} x2={PAD_L + ph * GATE_W} y1={PAD_T - 14} y2={H - 6} stroke="#FF2D95" strokeWidth={2} strokeDasharray="4 3" />}
       </svg>
     </div>

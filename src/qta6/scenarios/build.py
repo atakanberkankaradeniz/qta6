@@ -23,7 +23,7 @@ from ..circuits.clifford import PayloadSpec, random_clifford_payload
 from ..core.provenance import git_revision, software_versions
 from ..core.rng import stream
 from ..correction.manual import (class_probabilities, code_capacity_edge_qubits, enumerate_corrections, evaluate_correction,
-                                 sample_code_capacity_instance, sample_instance)
+                                 residual_analysis, sample_code_capacity_instance, sample_instance, x_check_supports)
 from ..correction.repetition import run_with_recovery, run_single_error
 from ..correction.surface import build_experiment, geometry, run_memory
 from ..game.engine import _units
@@ -77,6 +77,48 @@ def profile_obj(name: str) -> NoiseProfile:
 def gates_of(circ: QuantumCircuit) -> list[list]:
     idx = {q: i for i, q in enumerate(circ.qubits)}
     return [[i.operation.name, *[idx[q] for q in i.qubits]] for i in circ.data if i.operation.name not in ("barrier", "measure")]
+
+
+def gate_data_index(circ: QuantumCircuit) -> list[int]:
+    """``circuit.data`` index of every gate exported by :func:`gates_of` (same order)."""
+    return [k for k, i in enumerate(circ.data) if i.operation.name not in ("barrier", "measure")]
+
+
+def data_stabilizers(pc: ProtectedCircuit) -> list[str] | None:
+    """Stabilizer generators of the ideal data state, sign dropped, character i = data qubit i (None for non-Clifford payloads)."""
+    from ..circuits.reference import stabilizer_generators
+    try:
+        return [g.lstrip("+-")[::-1] for g in stabilizer_generators(pc.data_circuit)]
+    except Exception:
+        return None
+
+
+FAULT_VECTOR_STRIDE = 3
+
+
+def fault_vectors(pc: ProtectedCircuit, key: str) -> list[dict]:
+    """Single-fault propagation results of the Python engine for a sample of locations (conformance vectors for the browser's fault lab).
+
+    Location = (qubit, after exported gate ``after``; -1 is the input wire). ``final`` is the propagated Pauli (character i = qubit i),
+    ``syndrome`` the ancilla bits it flips, ``outcome`` the exact Clifford classification."""
+    from ..detection.faults import FaultLocation, classify_clifford
+    from ..detection.pauli import propagate_error
+    gates = gates_of(pc.circuit)
+    dix = gate_data_index(pc.circuit)
+    out, k = [], 0
+    for g in range(-1, len(gates)):
+        qubits = range(pc.n_data) if g < 0 else gates[g][1:]
+        for q in qubits:
+            for p in "XZY":
+                k += 1
+                if k % FAULT_VECTOR_STRIDE:
+                    continue
+                after = None if g < 0 else dix[g]
+                fin = propagate_error(pc.circuit, q, p, after)
+                res = classify_clifford(pc, FaultLocation(q, after, p, "payload"))
+                out.append({"key": key, "qubit": int(q), "after": g, "pauli": p, "final": fin.label()[::-1],
+                            "syndrome": [int(fin.x[a]) for a in pc.ancillas], "outcome": res.outcome})
+    return out
 
 
 def noise_info(name: str) -> dict:
@@ -238,6 +280,7 @@ def detection_table(cfg: dict, m: dict) -> tuple[dict, dict, dict]:
     cap_gates = caps.get("extra_two_qubit_gates", 10**6)
     modes = cfg["modes"]
     raw: dict[str, dict] = {}
+    pcs: dict[str, ProtectedCircuit] = {}
     for mode in modes:
         for mask in range(2**n):
             targets = [q for q in range(n) if (mask >> q) & 1]
@@ -260,10 +303,13 @@ def detection_table(cfg: dict, m: dict) -> tuple[dict, dict, dict]:
                         q, i = sites[int(j)]
                         pc = force_t_gate(pc, q, i)
                 r = evaluate_protected(pc, prof)
+                pcs[key] = pc
                 d = r.to_dict()
                 d |= {"baseline_note": "unprotected_fidelity is for the data gates of this protected circuit (Paulice may re-synthesize single-qubit gates); gameplay conditions use the original payload baseline",
                       "key": key, "mask": mask, "mode": mode, "targets": targets, "feasible": True, "gates": gates_of(pc.circuit),
-                      "n_data": n, "ancilla_qubits": r.ancilla_qubits, "result_kind": "exact_numerical"}
+                      "n_data": n, "ancilla_qubits": r.ancilla_qubits, "result_kind": "exact_numerical",
+                      # fault lab: the browser propagates single Paulis through these gates (conformance-tested against fault_vectors)
+                      "ancillas": [int(a) for a in pc.ancillas], "stabilizers": data_stabilizers(pc)}
                 raw[key] = d
             except ValueError as e:
                 raw[key] = {"key": key, "mask": mask, "mode": mode, "targets": targets, "feasible": False,
@@ -332,7 +378,10 @@ def detection_table(cfg: dict, m: dict) -> tuple[dict, dict, dict]:
                                                              "shots": math.ceil(2000 / max(o["acceptance"], 1e-9)) if o["accepted"] else 0})}
     ui = {"n": n, "payload_gates": gates_of(payload), "modes": modes, "budget": {"ancilla_qubits": cap_anc, "extra_two_qubit_gates": cap_gates},
           "t_count": cfg.get("t_count", 0), "min_acceptance": cfg["min_acceptance"], "profile": cfg["profile"]}
-    ref = {"pareto_front": sorted(front_keys), "baseline": {mode: base[mode]["key"] for mode in modes},
+    lab = [k for k in pcs if raw[k].get("feasible") and raw[k]["validity"]["checks_valid"] and raw[k].get("stabilizers")]
+    fv = fault_vectors(pcs[max(lab, key=lambda k: (raw[k]["ancilla_qubits"], k))], max(lab, key=lambda k: (raw[k]["ancilla_qubits"], k))) \
+        if lab and not any(g[0] == "rz" for g in raw[lab[0]]["gates"]) else []
+    ref = {"fault_vectors": fv, "pareto_front": sorted(front_keys), "baseline": {mode: base[mode]["key"] for mode in modes},
            "best_by_score": max((k for k, o in outcomes.items() if o.get("score") is not None), key=lambda k: outcomes[k]["score"]),
            "winning_keys": sorted(k for k, o in outcomes.items() if o.get("success"))}
     return ui, outcomes, ref
@@ -505,6 +554,17 @@ def build_decoding_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
             wrong = [c for c in corr if c["logical_flip"] != inst.hidden_logical_flip]
             ref["equivalent_correct_example"] = min(right, key=lambda c: c["cost"])["edges"] if right else None
             ref["syndrome_clearing_but_logically_wrong_example"] = min(wrong, key=lambda c: c["cost"])["edges"] if wrong else None
+        if inst.hidden_error is not None:
+            # revealed after a submission: the injected error and, for two syndrome-clearing corrections of opposite logical class,
+            # the residual operator error x correction (a product of X checks, or a logical X)
+            checks = x_check_supports(cfg["d"])
+            ref["hidden_error"] = inst.hidden_error
+            saves = ref.get("equivalent_correct_example")
+            if small:  # prefer a saving correction that differs from the injected error, so the residual is a visible product of checks
+                other = [c for c in corr if c["logical_flip"] == inst.hidden_logical_flip and sorted(c["edges"]) != sorted(inst.hidden_error)]
+                saves = min(other, key=lambda c: c["cost"])["edges"] if other else saves
+            ref["paths"] = {name: {"edges": list(c)} | residual_analysis(inst.edges, checks, inst.hidden_error, list(c))
+                            for name, c in (("saves", saves), ("trap", ref.get("syndrome_clearing_but_logically_wrong_example"))) if c is not None}
         refs.append(ref)
         # conformance vectors (Python is the reference implementation; the TypeScript evaluator must agree)
         sets = [inst.mwpm_edges, [], [10**6]]
@@ -519,6 +579,7 @@ def build_decoding_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
           "model": NOISE_MODELS["code_capacity" if cfg["graph"] == "code_capacity" else "phenomenological"]}
     if cfg["graph"] == "code_capacity":
         ui["geometry"] = geometry(cfg["d"])
+        ui["x_checks"] = x_check_supports(cfg["d"])  # which data qubits (edges) each X-type check touches
     return ui, {}, {"instances": refs, "test_vectors": vectors}
 
 
@@ -796,12 +857,14 @@ def build_campaign(profile: str = "standard", only: list[str] | None = None, pro
     size = PROFILE_SIZES[profile]
     missions = []
     vectors: list[dict] = []
+    fvectors: list[dict] = []
     for m in MISSIONS:
         if only and m["id"] not in only:
             continue
         t0 = time.perf_counter()
         ui, outcomes, ref = BUILDERS[m["kind"]](m, size)
         vectors += ref.pop("test_vectors", [])
+        fvectors += [v | {"mission": m["id"]} for v in ref.pop("fault_vectors", [])]
         elapsed = time.perf_counter() - t0
         for o in outcomes.values():  # every executed action exports the resource units it consumes (single source of truth)
             if o.get("feasible") is not False and "units" not in o:
@@ -823,6 +886,6 @@ def build_campaign(profile: str = "standard", only: list[str] | None = None, pro
     return {"schema": DATA_SCHEMA_VERSION, "generator": {"qta6": __version__, "profile": profile, "source_revision": git_revision(),
                                                           "software": software_versions(), "solvability_issues": issues},
             "notice": "All results were produced by running the QTA6 scientific engine (precomputed, not live). Noise profiles are synthetic game scenarios.",
-            "districts": DISTRICTS, "missions": missions, "glossary": GLOSSARY, "test_vectors": vectors,
+            "districts": DISTRICTS, "missions": missions, "glossary": GLOSSARY, "test_vectors": vectors, "fault_vectors": fvectors,
             "state_machine": {k.value: sorted(t.value for t in v) for k, v in TRANSITIONS.items()},
             "credit_prices": CREDIT_PRICES}

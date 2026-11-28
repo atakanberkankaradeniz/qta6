@@ -225,7 +225,9 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
       res.score = gradeLive(res.success, eff);
       res.explanation = correctionFeedback(res);
       res.reference_revealed = { hidden_logical_flip: ref.hidden_logical_flip, mwpm_edges: ref.mwpm_edges, equivalent: ref.equivalent_correct_example,
-                                 logical_trap: ref.syndrome_clearing_but_logically_wrong_example, class_probabilities: ref.class_probabilities };
+                                 logical_trap: ref.syndrome_clearing_but_logically_wrong_example, class_probabilities: ref.class_probabilities,
+                                 hidden_error: ref.hidden_error, paths: ref.paths };
+      res.chosen = chosen;
       const s: Record<string, boolean> = { ...solvedRef.current, [instanceId]: !!res.success || !!solvedRef.current[instanceId] };
       setSolvedBoth(s);
       res.mission_success = m.ui.instances.map((i: Json) => i.id).every((i: string) => s[i]);

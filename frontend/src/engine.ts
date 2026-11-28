@@ -208,6 +208,31 @@ export function decodingEfficiency(valid: boolean, pathCost: number | null, mwpm
   return Math.min(1, mwpmCost / pathCost);
 }
 
+// ---- residual operator after a correction (mirrors qta6.correction.manual.residual_analysis) ----
+export interface XCheck { index: number; support: number[] }
+export interface Residual { residual: number[]; class: "stabilizer" | "logical" | "syndrome_left"; stabilizers: number[] | null }
+
+const xorSet = (ids: number[]) => { const s = new Set<number>(); for (const i of ids) { if (s.has(i)) s.delete(i); else s.add(i); } return s; };
+
+/** residual = injected error XOR correction: a product of X-type checks (harmless), a logical X (the qubit is flipped), or not syndrome-free. */
+export function residualAnalysis(edges: Edge[], checks: XCheck[], hidden: number[], chosen: number[]): Residual {
+  const h = xorSet(hidden), c = xorSet(chosen);
+  const residual = [...h].filter((i) => !c.has(i)).concat([...c].filter((i) => !h.has(i))).sort((a, b) => a - b);
+  const byId = new Map(edges.map((e) => [e.id, e] as const));
+  const syn = new Set<number>();
+  const flip = (n: number) => (syn.has(n) ? syn.delete(n) : syn.add(n));
+  let obs = 0;
+  for (const i of residual) { const e = byId.get(i)!; flip(e.u); if (e.v !== null) flip(e.v); obs ^= e.obs; }
+  if (syn.size) return { residual, class: "syndrome_left", stabilizers: null };
+  if (obs) return { residual, class: "logical", stabilizers: null };
+  const target = residual.join(",");
+  for (let mask = 0; mask < 1 << checks.length; mask++) {
+    const acc = xorSet(checks.flatMap((ck, k) => ((mask >> k) & 1 ? ck.support : [])));
+    if ([...acc].sort((a, b) => a - b).join(",") === target) return { residual, class: "stabilizer", stabilizers: checks.filter((_, k) => (mask >> k) & 1).map((ck) => ck.index) };
+  }
+  throw new Error("a syndrome-free residual with even logical parity must be a product of X checks");
+}
+
 // ---- action keys -----------------------------------------------------------------------------------
 export const keyOf = (parts: (string | number)[]) => parts.join("|");
 

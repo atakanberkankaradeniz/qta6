@@ -214,7 +214,8 @@ class Game:
         res["explanation"] = fb.correction_feedback(res)
         res["instance"] = instance_id
         res["reference_revealed"] = {"hidden_logical_flip": hid["hidden_logical_flip"], "mwpm_edges": hid["mwpm_edges"],
-                                     "mwpm_logical_correct": hid["mwpm_logical"] == hid["hidden_logical_flip"]}
+                                     "mwpm_logical_correct": hid["mwpm_logical"] == hid["hidden_logical_flip"],
+                                     "hidden_error": hid.get("hidden_error"), "paths": hid.get("paths")}
         self.go(State.SCIENTIFIC_ANALYSIS)
         self.solved[instance_id] = bool(res["success"]) or self.solved.get(instance_id, False)
         res["mission_success"] = self._instances_done()

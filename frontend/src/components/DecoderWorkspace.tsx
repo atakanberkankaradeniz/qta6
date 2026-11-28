@@ -6,6 +6,7 @@ import { useSettings } from "../settings";
 import { useGame } from "../store";
 import { Details, Metric, Panel, ResultPanel, f3 } from "./common";
 import { ScientificText } from "../math";
+import { ResidualCompare } from "./ResidualCompare";
 
 // Interactive decoding lattice. Everything drawn comes from the instance exported by the Python engine:
 //  - code-capacity instances: the rotated surface-code lattice (data qubits, Z/X stabilizer plaquettes) with one click target per data qubit;
@@ -243,6 +244,11 @@ export function DecoderWorkspace() {
               <Metric label="logical state preserved" value={res.logically_correct ? "yes" : "no"} tone={res.logically_correct ? "good" : "bad"} />
             </div>
             {verdict === "logical_failure" && <p className="notice"><strong>Logical trap:</strong> every alarm is silent, yet your correction differs from the true error by a logical operator. A quiet syndrome is not a saved qubit.</p>}
+            {res.reference_revealed?.hidden_error && ui.x_checks && (
+              <Details open={mission!.id === "C5"} title="What your correction leaves behind: two silent corrections compared">
+                <ResidualCompare inst={inst} ui={ui} revealed={res.reference_revealed} chosen={res.chosen ?? chosen} />
+              </Details>
+            )}
             <Details title="Scientific details: compare with the matching decoder">
               <div className="metrics">
                 <Metric label="valid edges" value={res.valid ? "yes" : "no"} />

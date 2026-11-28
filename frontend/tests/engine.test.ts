@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  CREDIT_PRICES, TRANSITIONS, canAfford, charge, creditCost, decodingEfficiency, emptyProgress, gradeLive, evaluateCorrection, isUnlocked, loadProgress, newWallet,
+  CREDIT_PRICES, TRANSITIONS, canAfford, charge, creditCost, decodingEfficiency, emptyProgress, gradeLive, residualAnalysis, evaluateCorrection, isUnlocked, loadProgress, newWallet,
   saveProgress, validateProgress,
 } from "../src/engine";
 
@@ -27,6 +27,22 @@ describe("cross-language conformance with the Python engine", () => {
       expect(success, JSON.stringify(v)).toBe(v.expected.success);
       expect(gradeLive(success, decodingEfficiency(r.valid, r.path_cost, ref.mwpm_cost)), JSON.stringify(v)).toBe(v.expected.score);
     }
+  });
+
+  it("the residual operator (error x correction) is classified like the Python engine for every exported reference correction", () => {
+    let n = 0;
+    for (const m of data.missions) {
+      if (!m.ui?.x_checks) continue;
+      for (const ref of m.reference.instances) {
+        const inst = m.ui.instances.find((i: any) => i.id === ref.id);
+        for (const p of Object.values<any>(ref.paths ?? {})) {
+          const r = residualAnalysis(inst.edges, m.ui.x_checks, ref.hidden_error, p.edges);
+          expect(r, `${m.id} ${ref.id}`).toEqual({ residual: p.residual, class: p.class, stabilizers: p.stabilizers });
+          n++;
+        }
+      }
+    }
+    expect(n).toBeGreaterThan(10);
   });
 
   it("state machine transitions equal the Python table", () => {

@@ -6,6 +6,7 @@ import { useSettings } from "../settings";
 import { useGame } from "../store";
 import { BarList, Scatter, type Pt } from "./charts";
 import { CircuitView } from "./CircuitView";
+import { FaultLab } from "./FaultLab";
 import { Details, Metric, Panel, ResultPanel, f3 } from "./common";
 
 const DOTS = 500;
@@ -81,6 +82,11 @@ export function DetectionWorkspace() {
           <p className="small muted" title="Extra two-qubit gates are the physical cost of the checks; each one can add noise.">Cost preview: {pre?.feasible === false ? "n/a" : `+${pre?.extra_two_qubit_gates ?? 0} two-qubit gates${capGates >= 100000 ? "" : ` (limit ${capGates})`}`}</p>
           <button className="primary" disabled={!canRun || pre?.feasible === false} onClick={() => run(key)}><Icon name="play" /> Execute</button>
         </Panel>
+        {pre?.feasible !== false && pre?.gates && (
+          <Details title="Fault lab: place one error and follow it through the circuit">
+            <FaultLab key={key} outcome={pre} nData={n} />
+          </Details>
+        )}
       </div>
       <div>
         {out ? (

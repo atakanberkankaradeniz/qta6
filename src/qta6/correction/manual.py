@@ -55,6 +55,7 @@ class DecodingInstance:
     hidden_logical_flip: int
     mwpm_edges: list[int]
     mwpm_logical: int
+    hidden_error: list[int] | None = None  # edge ids of the injected error (code-capacity instances; revealed only after a submission)
 
     def public_view(self) -> dict:
         """Player-facing description with *no* hidden answer fields."""
@@ -279,5 +280,52 @@ def sample_code_capacity_instance(distance: int, p: float, seed: int, *, require
         if need_boundary and not any(edges[i].v is None for i in medges):
             continue
         return DecodingInstance(distance, 1, p, "code_capacity", seed, n_try, coords, edges, [int(x) for x in ev], int(obs),
-                                medges, int(mlog))
+                                medges, int(mlog), [int(i) for i in np.flatnonzero(flips)])
     raise RuntimeError("no suitable instance found")
+
+
+def x_check_supports(distance: int) -> list[dict]:
+    """Every X-type check of the rotated code: its index in ``geometry(d)["measure_qubits"]`` and the code-capacity edges (data qubits) it touches."""
+    from .surface import geometry
+    geo = geometry(distance)
+    at = {tuple(v["xy"]): k for k, v in code_capacity_edge_qubits(distance).items()}
+    out = []
+    for i, m in enumerate(geo["measure_qubits"]):
+        if m["type"] != "X":
+            continue
+        sup = sorted(at[(m["x"] + dx, m["y"] + dy)] for dx in (-1, 1) for dy in (-1, 1) if (m["x"] + dx, m["y"] + dy) in at)
+        out.append({"index": i, "support": sup})
+    return out
+
+
+def xor_edges(chosen: list[int]) -> set[int]:
+    s: set[int] = set()
+    for i in chosen:
+        s ^= {i}
+    return s
+
+
+def residual_analysis(edges: list[GraphEdge], checks: list[dict], hidden: list[int], correction: list[int]) -> dict:
+    """What is left after the correction: ``residual = error XOR correction`` (an X operator on data qubits with no Z syndrome when the
+    correction clears the syndrome). It is either a product of X-type checks (a stabilizer: the logical qubit is untouched) or contains a
+    logical X (a chain from one boundary to the other). ``stabilizers`` lists the checks whose product is the residual (exact GF(2) search)."""
+    resid = sorted(xor_edges(hidden) ^ xor_edges(correction))
+    by_id = {e.id: e for e in edges}
+    syn: set[int] = set()
+    for i in resid:
+        syn ^= {by_id[i].u}
+        if by_id[i].v is not None:
+            syn ^= {by_id[i].v}
+    if syn:
+        return {"residual": resid, "class": "syndrome_left", "stabilizers": None}
+    if sum(by_id[i].obs for i in resid) % 2:
+        return {"residual": resid, "class": "logical", "stabilizers": None}
+    target = set(resid)
+    for mask in range(1 << len(checks)):
+        acc: set[int] = set()
+        for k, c in enumerate(checks):
+            if mask >> k & 1:
+                acc ^= set(c["support"])
+        if acc == target:
+            return {"residual": resid, "class": "stabilizer", "stabilizers": [c["index"] for k, c in enumerate(checks) if mask >> k & 1]}
+    raise AssertionError("a syndrome-free residual with even logical parity must be a product of X checks")
