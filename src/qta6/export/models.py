@@ -271,6 +271,24 @@ class PlanUi(Strict):
     correction_rows: dict[str, dict[str, Any]]
 
 
+class CircuitInstance(Strict):
+    id: str
+    target_name: str
+    label: str
+    target: list[list[float]]
+    required: StrictBool = True
+
+
+class CircuitUi(Strict):
+    qubits: int
+    slots: int
+    max_gates: int
+    palette: list[str]
+    instances: list[CircuitInstance]
+    fidelity_goal: float
+    model: str
+
+
 class ChoiceOption(Strict):
     value: str
     label: str
@@ -348,9 +366,10 @@ DriftMission = _m("drift", DriftUi, DriftOutcome)
 JointMission = _m("joint", PlanUi, PlanOutcome, can_be_unbuildable=False)
 IntegratedMission = _m("integrated", PlanUi, PlanOutcome, can_be_unbuildable=False)
 ChoiceMission = _m("choice", ChoiceUi, ChoiceOutcome)
+CircuitMission = _m("circuit", CircuitUi, None)
 
 Mission = Annotated[Union[ExperimentMission, RepetitionMission, DetectionMission, OptimizationMission, DiagnosisMission, MitigationMission,  # type: ignore[valid-type]
-                          DecodingMission, DistanceMission, DriftMission, JointMission, IntegratedMission, ChoiceMission], Field(discriminator="kind")]
+                          DecodingMission, DistanceMission, DriftMission, JointMission, IntegratedMission, ChoiceMission, CircuitMission], Field(discriminator="kind")]
 
 
 class District(Strict):
@@ -378,6 +397,7 @@ class Campaign(Open):
     glossary: list[GlossaryEntry]
     test_vectors: list[dict[str, Any]]
     fault_vectors: list[dict[str, Any]]
+    circuit_vectors: list[dict[str, Any]] = []
     state_machine: dict[str, list[str]]
     credit_prices: dict[str, float]
 

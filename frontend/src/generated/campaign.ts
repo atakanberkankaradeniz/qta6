@@ -62,6 +62,51 @@ export type ChoiceUi = {
   ambiguity?: Record<string, unknown> | null;
 };
 
+export type CircuitInstance = {
+  id: string;
+  target_name: string;
+  label: string;
+  target: number[][];
+  required?: boolean;
+};
+
+export type CircuitMission = {
+  id: string;
+  district: string;
+  order: number;
+  title: string;
+  difficulty: "beginner" | "intermediate" | "advanced";
+  pillar: string;
+  story: string;
+  learning_objective: string;
+  noise_profile: string;
+  resources: Resources;
+  allowed_actions: string[];
+  constraints: string[];
+  success_conditions: string[];
+  unlock_requires: string[];
+  reference: Record<string, unknown>;
+  noise: Record<string, string>;
+  provenance: Record<string, unknown>;
+  config_public: Record<string, unknown>;
+  variants_index?: VariantRef[] | null;
+  variants_file?: string | null;
+  kind: "circuit";
+  ui: CircuitUi;
+  outcomes: Record<string, unknown>;
+  [key: string]: unknown;  // extra scientific fields are allowed
+};
+
+export type CircuitUi = {
+  qubits: number;
+  slots: number;
+  max_gates: number;
+  palette: string[];
+  instances: CircuitInstance[];
+  fidelity_goal: number;
+  model: string;
+};
+
 export type Condition = {
   id: string;
   text: string;
@@ -737,10 +782,11 @@ export type Campaign = {
   generator: Record<string, unknown>;
   notice: string;
   districts: District[];
-  missions: (ExperimentMission | RepetitionMission | DetectionMission | OptimizationMission | DiagnosisMission | MitigationMission | DecodingMission | DistanceMission | DriftMission | JointMission | IntegratedMission | ChoiceMission)[];
+  missions: (ExperimentMission | RepetitionMission | DetectionMission | OptimizationMission | DiagnosisMission | MitigationMission | DecodingMission | DistanceMission | DriftMission | JointMission | IntegratedMission | ChoiceMission | CircuitMission)[];
   glossary: GlossaryEntry[];
   test_vectors: Record<string, unknown>[];
   fault_vectors: Record<string, unknown>[];
+  circuit_vectors?: Record<string, unknown>[];
   state_machine: Record<string, string[]>;
   credit_prices: Record<string, number>;
   [key: string]: unknown;  // extra scientific fields are allowed
@@ -748,4 +794,4 @@ export type Campaign = {
 
 export type MissionKind = Mission["kind"];
 
-export type Mission = ExperimentMission | RepetitionMission | DetectionMission | OptimizationMission | DiagnosisMission | MitigationMission | DecodingMission | DistanceMission | DriftMission | JointMission | IntegratedMission | ChoiceMission;
+export type Mission = ExperimentMission | RepetitionMission | DetectionMission | OptimizationMission | DiagnosisMission | MitigationMission | DecodingMission | DistanceMission | DriftMission | JointMission | IntegratedMission | ChoiceMission | CircuitMission;

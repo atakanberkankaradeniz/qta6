@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { defaultApiBase } from "./config";
 import { useOptionalSettings } from "./settings";
 import { missionErrors, validateCampaign } from "./validate";
+import { fidelity as circuitFidelity, simulate, type Gate } from "./circuitSim";
 import type { Campaign } from "./generated/campaign";
 import {
   applyVariant, canAfford, canGo, charge, creditCost, decodingEfficiency, gradeLive, scenarioCount, scenarioFor, DEMO_IDS, DEMO_KEY, emptyProgress, evaluateCorrection, isUnlocked, loadProgress, newWallet, outcomeUnits,
@@ -40,6 +41,7 @@ interface Ctx {
   run: (key: string) => Json | null;
   submitCorrection: (instanceId: string, chosen: number[]) => Json | null;
   submitDiagnosis: (selected: string[]) => Json | null;
+  submitCircuit: (instanceId: string, gates: Gate[]) => Json | null;
   continuePlaying: () => void;
   finish: () => void;
   restart: () => void;
@@ -277,6 +279,29 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
     });
   };
 
+  const submitCircuit = (instanceId: string, gates: Gate[]): Json | null => {
+    const m = missionRef.current;
+    if (!m) return null;
+    return execute(`circuit:${instanceId}`, () => {
+      const inst = m.ui.instances.find((i: Json) => i.id === instanceId);
+      const ref = m.reference.instances.find((i: Json) => i.id === instanceId);
+      if (!inst || !ref) return `unknown instance ${instanceId}`;
+      const f = circuitFidelity(simulate(gates), inst.target);
+      const success = f >= m.ui.fidelity_goal && gates.length <= m.ui.max_gates;
+      const res: Json = { instance: instanceId, gates, fidelity: f, gates_used: gates.length, reference_gates: ref.solution.length, success,
+        score: gradeLive(success, Math.min(1, ref.solution.length / Math.max(1, gates.length))), result_kind: "browser_exact",
+        conditions: [{ id: "target", text: String.raw`Fidelity with the target $\ge ${m.ui.fidelity_goal}$`, met: f >= m.ui.fidelity_goal, value: `yours: ${(100 * f).toFixed(2)}%` },
+                     { id: "gates", text: `At most ${m.ui.max_gates} gates`, met: gates.length <= m.ui.max_gates, value: `yours: ${gates.length}` }],
+        explanation: { plain: success ? "The circuit prepares the target state." : f > 0.49 ? "Close: part of the target is there, but a gate is missing or in the wrong order." : "The circuit prepares a different state: check which gate makes the superposition and which one entangles.",
+          scientific: "H creates a superposition, CNOT turns a superposition of the control into entanglement, X flips a bit and Z flips the sign of |1>. Gate order matters: they do not commute.",
+          math: String.raw`$|\Phi^\pm\rangle=(|00\rangle\pm|11\rangle)/\sqrt2$, $|\Psi^+\rangle=(|01\rangle+|10\rangle)/\sqrt2$; fidelity $F=|\langle\mathrm{target}|\psi\rangle|^2$.`, refs: ["research/02_quantum_foundations.md"] } };
+      const s: Record<string, boolean> = { ...solvedRef.current, [instanceId]: success || !!solvedRef.current[instanceId] };
+      setSolvedBoth(s);
+      res.mission_success = m.ui.instances.map((i: Json) => i.id).every((i: string) => s[i]);
+      return { out: res, units: {} };
+    });
+  };
+
   const submitDiagnosis = (selected: string[]): Json | null => {
     const m = missionRef.current;
     if (!m) return null;
@@ -308,7 +333,7 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
     if (stateRef.current !== "scientific_analysis" || !m) return;
     const lastOut = last;
     if (!lastOut) return;
-    const multi = m.kind === "decoding" || m.kind === "repetition";
+    const multi = m.kind === "decoding" || m.kind === "repetition" || m.kind === "circuit";
     const ok = multi ? !!lastOut.mission_success : !!lastOut.success;
     if (multi && !ok) { go("strategy_configuration"); return; }
     setProgress((p) => {
@@ -360,7 +385,7 @@ export function GameProvider({ children, dataUrl = "data/campaign.json", initial
 
   const value = useMemo<Ctx>(() => ({
     data, error, dataIssues, apiBase, apiState, apiAvailable: apiState === "online", recheckApi, state, mode, progress, campaignProgress, demoProgress, mission, wallet, history, last, solved, notice, setNoticeText: setNotice, lastSpend,
-    go, selectMission, begin, run, submitCorrection, submitDiagnosis, continuePlaying, finish, restart, leaveMission, resetCampaign, resetDemo, startDemo, setDifficulty, isUnlocked: unlocked,
+    go, selectMission, begin, run, submitCorrection, submitDiagnosis, submitCircuit, continuePlaying, finish, restart, leaveMission, resetCampaign, resetDemo, startDemo, setDifficulty, isUnlocked: unlocked,
   }), [data, error, dataIssues, apiBase, apiState, recheckApi, state, mode, progress, campaignProgress, demoProgress, mission, wallet, history, last, solved, notice, lastSpend, go, unlocked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>;

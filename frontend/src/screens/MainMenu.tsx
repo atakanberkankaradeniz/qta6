@@ -15,7 +15,7 @@ export function MainMenu() {
   useEffect(() => { warmOverlays(); }, []);
   const done = Object.keys(progress.completed).length;
   const hasSave = done > 0 || Object.keys(progress.failures).length > 0;
-  const total = data?.missions.length ?? 34;
+  const total = data?.missions.length ?? 36;
   const toMap = () => { sfx("confirm"); go("district_selection"); };
   const newGame = () => { setConfirmNew(false); resetCampaign(); go("district_selection"); };
   return (

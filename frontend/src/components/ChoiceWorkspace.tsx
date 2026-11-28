@@ -16,6 +16,7 @@ export function fmtMetric(v: unknown, fmt?: string): string {
   switch (fmt) {
     case "pct": return `${(100 * v).toFixed(2)} %`;
     case "pct3": return `${(100 * v).toFixed(3)} %`;
+    case "x4": return v.toFixed(4);
     case "sci": return v.toExponential(2);
     case "signed": return `${v >= 0 ? "+" : ""}${v.toFixed(4)}`;
     case "x": return `${v.toFixed(2)}×`;

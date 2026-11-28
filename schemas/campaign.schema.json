@@ -12,6 +12,7 @@
     "missions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/mission"}},
     "glossary": {"type": "array", "items": {"type": "object", "required": ["term", "def"]}},
     "fault_vectors": {"type": "array"},
+    "circuit_vectors": {"type": "array"},
     "test_vectors": {"type": "array", "items": {"type": "object", "required": ["mission", "instance", "chosen", "expected"]}}
   },
   "$defs": {
@@ -23,7 +24,7 @@
       "properties": {
         "difficulty": {"enum": ["beginner", "intermediate", "advanced"]},
         "pillar": {"enum": ["tutorial", "detection", "mitigation", "correction", "optimization", "integrated"]},
-        "kind": {"enum": ["experiment", "repetition", "detection", "diagnosis", "mitigation", "decoding", "distance", "optimization", "drift", "joint", "integrated", "choice"]},
+        "kind": {"enum": ["experiment", "repetition", "detection", "diagnosis", "mitigation", "decoding", "distance", "optimization", "drift", "joint", "integrated", "choice", "circuit"]},
         "noise": {"type": "object", "required": ["profile", "category", "description", "provenance"],
                   "properties": {"category": {"enum": ["synthetic", "literature-inspired", "analytically derived", "hardware-calibrated"]}}},
         "resources": {"type": "object", "required": ["credits", "caps"]},

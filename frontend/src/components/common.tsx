@@ -43,6 +43,7 @@ const KIND_LABEL: Record<string, string> = {
   exact_numerical: "exact numerical simulation — precomputed, replayed",
   monte_carlo: "Monte Carlo simulation — precomputed, replayed",
   analytical: "analytical result",
+  browser_exact: "exact statevector computed in your browser (checked against Qiskit)",
 };
 export function ProvenanceBadge({ kind }: { kind?: string }) {
   const label = KIND_LABEL[kind ?? "exact_numerical"] ?? kind ?? "precomputed";
@@ -218,7 +219,7 @@ export function ScoreBreakdown({ sb }: { sb?: Json }) {
 export function ResultPanel({ outcome }: { outcome: Json | null }) {
   const { state, finish, continuePlaying, mission } = useGame();
   if (!outcome) return null;
-  const multi = mission && (mission.kind === "decoding" || mission.kind === "repetition");
+  const multi = mission && (mission.kind === "decoding" || mission.kind === "repetition" || mission.kind === "circuit");
   const ok = multi ? !!outcome.mission_success : !!outcome.success;
   const label = outcome.success ? "Goal met" : "Goal not met";
   return (

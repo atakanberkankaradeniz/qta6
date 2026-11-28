@@ -59,6 +59,12 @@ def mission_issues(mission: dict) -> list[str]:
     if kind in ("decoding",):
         w = winning_corrections(mission)
         issues += [f"instance {i} has no winning correction" for i, c in w.items() if c is None]
+    elif kind == "circuit":
+        from ..scenarios.circuit_puzzle import evaluate
+        refs = {r["id"]: r for r in mission["reference"]["instances"]}
+        for inst in mission["ui"]["instances"]:
+            if not evaluate(inst, refs[inst["id"]], refs[inst["id"]]["solution"], mission["ui"]["max_gates"])["success"]:
+                issues.append(f"instance {inst['id']} reference solution does not reach the target")
     elif kind == "diagnosis":
         if not any(mission["reference"]["consistent"].values()):
             issues.append("no consistent candidate")
@@ -94,6 +100,11 @@ def play_to_win(data: dict, mission_id: str, progress: Progress | None = None) -
             g.submit_correction(inst_id, edges)
             g.finish()
         info["instances"] = len(wins)
+    elif kind == "circuit":
+        for r in m["reference"]["instances"]:
+            g.submit_circuit(r["id"], r["solution"])
+            g.finish()
+        info["instances"] = len(m["reference"]["instances"])
     elif kind == "diagnosis":
         sel = [k for k, v in m["reference"]["consistent"].items() if v]
         g.submit_diagnosis(sel)

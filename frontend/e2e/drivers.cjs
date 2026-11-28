@@ -51,6 +51,19 @@ const drivers = {
     await page.getByRole("button", { name: "Submit diagnosis" }).click();
     await finishMission(page, m, ctx);
   },
+  async circuit(page, m, ctx = {}) {
+    const LABEL = { h: "H", x: "X", z: "Z", s: "S", cx: "CNOT" };
+    for (const [i, ref] of m.reference.instances.entries()) {
+      await page.getByRole("button", { name: new RegExp(`^target ${i + 1}`) }).click();
+      for (const [col, g] of ref.solution.entries()) {
+        await page.getByRole("button", { name: new RegExp(`^gate ${LABEL[g[0]]}:`) }).click();
+        await page.getByRole("gridcell", { name: new RegExp(`^slot ${col + 1} on q${g[1]}:`) }).click();
+        await page.getByRole("button", { name: new RegExp(`^gate ${LABEL[g[0]]}:`) }).click(); // deselect
+      }
+      await page.getByRole("button", { name: /Run circuit/ }).click();
+      await finishMission(page, m, ctx);
+    }
+  },
   async choice(page, m, ctx = {}) {
     const key = cheapestWin(m);
     const parts = key.split("|");

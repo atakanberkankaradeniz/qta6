@@ -418,6 +418,261 @@
    "title": "ChoiceUi",
    "type": "object"
   },
+  "CircuitInstance": {
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "title": "Id",
+     "type": "string"
+    },
+    "label": {
+     "title": "Label",
+     "type": "string"
+    },
+    "required": {
+     "default": true,
+     "title": "Required",
+     "type": "boolean"
+    },
+    "target": {
+     "items": {
+      "items": {
+       "type": "number"
+      },
+      "type": "array"
+     },
+     "title": "Target",
+     "type": "array"
+    },
+    "target_name": {
+     "title": "Target Name",
+     "type": "string"
+    }
+   },
+   "required": [
+    "id",
+    "target_name",
+    "label",
+    "target"
+   ],
+   "title": "CircuitInstance",
+   "type": "object"
+  },
+  "CircuitMission": {
+   "additionalProperties": true,
+   "properties": {
+    "allowed_actions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Allowed Actions",
+     "type": "array"
+    },
+    "config_public": {
+     "additionalProperties": true,
+     "title": "Config Public",
+     "type": "object"
+    },
+    "constraints": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Constraints",
+     "type": "array"
+    },
+    "difficulty": {
+     "enum": [
+      "beginner",
+      "intermediate",
+      "advanced"
+     ],
+     "title": "Difficulty",
+     "type": "string"
+    },
+    "district": {
+     "title": "District",
+     "type": "string"
+    },
+    "id": {
+     "pattern": "^[A-Z][0-9]{1,2}$",
+     "title": "Id",
+     "type": "string"
+    },
+    "kind": {
+     "const": "circuit",
+     "title": "Kind",
+     "type": "string"
+    },
+    "learning_objective": {
+     "title": "Learning Objective",
+     "type": "string"
+    },
+    "noise": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "title": "Noise",
+     "type": "object"
+    },
+    "noise_profile": {
+     "title": "Noise Profile",
+     "type": "string"
+    },
+    "order": {
+     "title": "Order",
+     "type": "integer"
+    },
+    "outcomes": {
+     "additionalProperties": true,
+     "title": "Outcomes",
+     "type": "object"
+    },
+    "pillar": {
+     "title": "Pillar",
+     "type": "string"
+    },
+    "provenance": {
+     "additionalProperties": true,
+     "title": "Provenance",
+     "type": "object"
+    },
+    "reference": {
+     "additionalProperties": true,
+     "title": "Reference",
+     "type": "object"
+    },
+    "resources": {
+     "$ref": "#/$defs/Resources"
+    },
+    "story": {
+     "title": "Story",
+     "type": "string"
+    },
+    "success_conditions": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Success Conditions",
+     "type": "array"
+    },
+    "title": {
+     "title": "Title",
+     "type": "string"
+    },
+    "ui": {
+     "$ref": "#/$defs/CircuitUi"
+    },
+    "unlock_requires": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Unlock Requires",
+     "type": "array"
+    },
+    "variants_file": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants File"
+    },
+    "variants_index": {
+     "anyOf": [
+      {
+       "items": {
+        "$ref": "#/$defs/VariantRef"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Variants Index"
+    }
+   },
+   "required": [
+    "id",
+    "district",
+    "order",
+    "title",
+    "difficulty",
+    "pillar",
+    "story",
+    "learning_objective",
+    "noise_profile",
+    "resources",
+    "allowed_actions",
+    "constraints",
+    "success_conditions",
+    "unlock_requires",
+    "reference",
+    "noise",
+    "provenance",
+    "config_public",
+    "kind",
+    "ui",
+    "outcomes"
+   ],
+   "title": "CircuitMission",
+   "type": "object"
+  },
+  "CircuitUi": {
+   "additionalProperties": false,
+   "properties": {
+    "fidelity_goal": {
+     "title": "Fidelity Goal",
+     "type": "number"
+    },
+    "instances": {
+     "items": {
+      "$ref": "#/$defs/CircuitInstance"
+     },
+     "title": "Instances",
+     "type": "array"
+    },
+    "max_gates": {
+     "title": "Max Gates",
+     "type": "integer"
+    },
+    "model": {
+     "title": "Model",
+     "type": "string"
+    },
+    "palette": {
+     "items": {
+      "type": "string"
+     },
+     "title": "Palette",
+     "type": "array"
+    },
+    "qubits": {
+     "title": "Qubits",
+     "type": "integer"
+    },
+    "slots": {
+     "title": "Slots",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "qubits",
+    "slots",
+    "max_gates",
+    "palette",
+    "instances",
+    "fidelity_goal",
+    "model"
+   ],
+   "title": "CircuitUi",
+   "type": "object"
+  },
   "Condition": {
    "additionalProperties": false,
    "properties": {
@@ -4788,6 +5043,15 @@
  },
  "additionalProperties": true,
  "properties": {
+  "circuit_vectors": {
+   "default": [],
+   "items": {
+    "additionalProperties": true,
+    "type": "object"
+   },
+   "title": "Circuit Vectors",
+   "type": "array"
+  },
   "credit_prices": {
    "additionalProperties": {
     "type": "number"
@@ -4827,6 +5091,7 @@
     "discriminator": {
      "mapping": {
       "choice": "#/$defs/ChoiceMission",
+      "circuit": "#/$defs/CircuitMission",
       "decoding": "#/$defs/DecodingMission",
       "detection": "#/$defs/DetectionMission",
       "diagnosis": "#/$defs/DiagnosisMission",
@@ -4877,6 +5142,9 @@
      },
      {
       "$ref": "#/$defs/ChoiceMission"
+     },
+     {
+      "$ref": "#/$defs/CircuitMission"
      }
     ]
    },

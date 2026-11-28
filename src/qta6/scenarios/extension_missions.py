@@ -335,4 +335,7 @@ CHOICE_BUILDERS = {"twirling": build_twirling, "pec": build_pec, "decoder_duel":
 
 def build_choice_mission(m: dict, size: dict):
     cfg = m["config"]
+    if cfg["experiment"] == "decoherence":
+        from .decoherence import build_decoherence
+        return build_decoherence(m, cfg, size)
     return CHOICE_BUILDERS[cfg["experiment"]](m, cfg, size)

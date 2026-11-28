@@ -64,6 +64,7 @@ MISSION_NOISE: dict[str, dict] = {
     "phenomenological": {"category": "synthetic", "description": "Data depolarization plus measurement flips each round (no gate noise); detector error model from Stim."},
     "coherent_x": {"category": "analytically derived", "description": r"A fixed coherent over-rotation $e^{-i\theta X/2}$ ($\theta=0.06$ rad) after every layer of a single qubit; exact density matrices."},
     "pec_toy": {"category": "synthetic", "description": "Single-qubit depolarizing noise (4% per Hadamard layer), Pauli-frame simulation with a known noise model."},
+    "decoherence_demo": {"category": "synthetic", "description": r"One qubit with $T_1=T_2=100\,\mu$s and a quasi-static Gaussian frequency offset (0.25 rad/$\mu$s rms); pi pulses with 0.2% depolarizing error."},
     "mixed": {"category": "synthetic", "description": "Gate-dominated profile for the circuit, same for the lab, circuit-level depolarizing for the memory."},
 }
 
@@ -849,9 +850,10 @@ NOISE_MODELS = {
 
 REGRET_MSE_FLOOR = 1e-6  # MSE below this is numerically indistinguishable from zero for the budgets used here
 
+from .circuit_puzzle import build_circuit_mission  # noqa: E402
 from .extension_missions import build_choice_mission  # noqa: E402
 
-BUILDERS = {"choice": build_choice_mission, "experiment": build_experiment_mission, "repetition": build_repetition_mission, "detection": build_detection_mission,
+BUILDERS = {"circuit": build_circuit_mission, "choice": build_choice_mission, "experiment": build_experiment_mission, "repetition": build_repetition_mission, "detection": build_detection_mission,
             "diagnosis": build_diagnosis_mission, "mitigation": build_mitigation_mission, "decoding": build_decoding_mission,
             "distance": build_distance_mission, "optimization": build_optimization_mission, "drift": build_drift_mission,
             "joint": build_joint_mission, "integrated": build_integrated_mission}
@@ -864,7 +866,8 @@ def build_entry(m: dict, size: dict, profile: str) -> tuple[dict, dict]:
     units of every action and grades the action table (``qta6.game.grading``); presentation text lives in the mission definition."""
     t0 = time.perf_counter()
     ui, outcomes, ref = BUILDERS[m["kind"]](m, size)
-    vec = {"test_vectors": ref.pop("test_vectors", []), "fault_vectors": [v | {"mission": m["id"]} for v in ref.pop("fault_vectors", [])]}
+    vec = {"test_vectors": ref.pop("test_vectors", []), "fault_vectors": [v | {"mission": m["id"]} for v in ref.pop("fault_vectors", [])],
+           "circuit_vectors": ref.pop("circuit_vectors", [])}
     for o in outcomes.values():  # every executed action exports the resource units it consumes (single source of truth)
         if o.get("feasible") is not False and "units" not in o:
             o["units"] = _units({"kind": m["kind"]}, o)
@@ -887,6 +890,7 @@ def build_campaign(profile: str = "standard", only: list[str] | None = None, pro
     missions = []
     vectors: list[dict] = []
     fvectors: list[dict] = []
+    cvectors: list[dict] = []
     variant_files: dict[str, dict[str, list]] = {}
     variant_report: dict[str, dict] = {}
     for m in MISSIONS:
@@ -896,6 +900,7 @@ def build_campaign(profile: str = "standard", only: list[str] | None = None, pro
         entry, vec = build_entry(m, size, profile)
         vectors += vec["test_vectors"]
         fvectors += vec["fault_vectors"]
+        cvectors += vec["circuit_vectors"]
         if variants:
             vs, rep = build_variants(m, size, lambda md: build_entry(md, size, profile)[0])
             if vs:
@@ -914,6 +919,6 @@ def build_campaign(profile: str = "standard", only: list[str] | None = None, pro
     return {"schema": DATA_SCHEMA_VERSION, "generator": {"qta6": __version__, "profile": profile, "source_revision": git_revision(),
                                                           "software": software_versions(), "solvability_issues": issues, "variants": variant_report},
             "notice": "All results were produced by running the QTA6 scientific engine (precomputed, not live). Noise profiles are synthetic game scenarios.",
-            "districts": DISTRICTS, "missions": missions, "glossary": GLOSSARY, "test_vectors": vectors, "fault_vectors": fvectors,
+            "districts": DISTRICTS, "missions": missions, "glossary": GLOSSARY, "test_vectors": vectors, "fault_vectors": fvectors, "circuit_vectors": cvectors,
             "state_machine": {k.value: sorted(t.value for t in v) for k, v in TRANSITIONS.items()},
             "credit_prices": CREDIT_PRICES, "_variants": variant_files}

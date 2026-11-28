@@ -132,7 +132,7 @@ export function lockReason(progress: Progress, mission: Json, data: Json): strin
 
 // ---- Quick Demo ---------------------------------------------------------------------------------------
 // A curated path through six of the campaign's own missions (nothing is re-simulated or re-labelled). Each has a verified winning
-// strategy (tests/gameplay/test_campaign_solvability.py plays all 34), and demo progress is stored apart from the campaign save.
+// strategy (tests/gameplay/test_campaign_solvability.py plays all 36), and demo progress is stored apart from the campaign save.
 export interface DemoStep { id: string; concept: string }
 export const DEMO_STEPS: DemoStep[] = [
   { id: "A2", concept: "A simple error: some noise is invisible in the wrong measurement basis." },

@@ -249,6 +249,28 @@ class Game:
         self.last_result = res
         return res
 
+    def submit_circuit(self, instance_id: str, gates: list[list]) -> dict:
+        """Circuit puzzle: evaluate a submitted gate list with Qiskit (no resource cost)."""
+        from ..scenarios.circuit_puzzle import evaluate
+        if self.current is None:
+            raise InvalidAction("no mission selected")
+        m = self.missions[self.current]
+        if m["kind"] != "circuit":
+            raise InvalidAction("this mission has no circuit puzzle")
+        inst = next((i for i in m["ui"]["instances"] if i["id"] == instance_id), None)
+        ref = next((r for r in m["reference"]["instances"] if r["id"] == instance_id), None)
+        if inst is None or ref is None:
+            raise InvalidAction(f"unknown instance '{instance_id}'")
+        self._begin_run(f"circuit:{instance_id}", {})
+        res = evaluate(inst, ref, gates, m["ui"]["max_gates"])
+        res["score"] = grade_live(res["success"], min(1.0, res["reference_gates"] / max(1, res["gates_used"])))
+        res["instance"] = instance_id
+        self.go(State.SCIENTIFIC_ANALYSIS)
+        self.solved[instance_id] = bool(res["success"]) or self.solved.get(instance_id, False)
+        res["mission_success"] = self._instances_done()
+        self.last_result = res
+        return res
+
     def _instances_done(self) -> bool:
         m = self.missions[self.current]  # type: ignore[index]
         insts = m["ui"].get("instances", [])
@@ -260,11 +282,11 @@ class Game:
         if self.state != State.SCIENTIFIC_ANALYSIS or self.last_result is None or self.current is None:
             raise InvalidAction("nothing to resolve")
         m = self.missions[self.current]
-        if m["kind"] in ("decoding", "repetition"):
+        if m["kind"] in ("decoding", "repetition", "circuit"):
             ok = self._instances_done()
         else:
             ok = bool(self.last_result.get("success"))
-        if not ok and m["kind"] in ("decoding", "repetition"):
+        if not ok and m["kind"] in ("decoding", "repetition", "circuit"):
             self.go(State.STRATEGY_CONFIGURATION)  # more instances remain: keep playing without failing the mission
             return self.state
         score = float(self.last_result.get("score") or 0.0)

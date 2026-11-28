@@ -299,3 +299,15 @@ html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-
 .saved-list { list-style:none; padding:0; display:grid; gap:4px; } .saved-list li { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 .sandbox-result pre.json { max-height:320px; overflow:auto; }
 .sandbox-result .tbl td, .tbl td.mono { white-space:nowrap; }
+/* circuit workshop */
+.palette { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+.gate-chip { min-width:56px; min-height:44px; font-family:var(--font-mono); font-weight:700; cursor:grab; }
+.gate-chip.on { outline:2px solid #FFC857; background:#2a1f4f; }
+.circuit-grid { display:grid; gap:10px; margin:10px 0; }
+.circuit-grid .wire { display:flex; align-items:center; gap:8px; background:linear-gradient(transparent 49%, #6b7399 49%, #6b7399 51%, transparent 51%); }
+.wire-label { font-family:var(--font-mono); min-width:58px; background:var(--panel-2); padding:4px 6px; border-radius:6px; }
+.circuit-grid .slot { width:52px; height:48px; border:1px dashed #3A4488; border-radius:8px; background:#0B1020; font-family:var(--font-mono); font-size:1.05rem; color:#F1F5F9; }
+.circuit-grid .slot.filled { border:2px solid #8B5CF6; background:#1a2040; }
+.circuit-grid .slot.control, .circuit-grid .slot.target { border-color:#00E5FF; color:#00E5FF; }
+@media (prefers-reduced-motion: no-preference) { .bar-grow { transform-origin:bottom; transform-box:fill-box; animation:bar-grow .6s ease-out; } }
+@keyframes bar-grow { from { transform:scaleY(0); } to { transform:scaleY(1); } }
