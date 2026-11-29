@@ -26,11 +26,13 @@ The game needs **no server and no Python**: the campaign's simulation results we
 
 | | |
 |---|---|
-| ![Quick Demo](docs/screenshots/phase5/04_quick_demo.webp) | ![City map](docs/screenshots/phase5/05_city_map.webp) |
-| ![Detection: place sentinel checks](docs/screenshots/phase5/06_detection.webp) | ![Mitigation: split a fixed shot budget](docs/screenshots/phase5/07_mitigation.webp) |
-| ![Surface-code puzzle](docs/screenshots/phase5/08_surface_code.webp) | ![Final mission N1](docs/screenshots/phase5/10b_final_mission_restored.webp) |
+| ![City map with level, Quantum XP, badges and stars per mission](docs/screenshots/release1/02_city_map_progression.webp) | ![Circuit Workshop: gates dragged onto two wires prepare a Bell state; exact probabilities against the target](docs/screenshots/release1/04_circuit_workshop.webp) |
+| ![Qubit Measurement Challenge: histogram, Bloch sphere with the measured component, uncertainty narrowing with shots](docs/screenshots/release1/03_measurement_bloch.webp) | ![Fault lab: one X error followed gate by gate; the sentinel that fires and why](docs/screenshots/release1/05_fault_lab.webp) |
+| ![The Logical Trap: two corrections clear the same alarms; error x correction is a stabilizer for one and a logical X for the other](docs/screenshots/release1/06_logical_trap_residuals.webp) | ![PEC Budget: estimator and shot budget, mean squared error against shots](docs/screenshots/release1/07_pec_budget.webp) |
+| ![Crisis mode: three districts, shared pools, drifting noise and an ageing calibration](docs/screenshots/release1/08_crisis_mode.webp) | ![Result: stars, Quantum XP, accuracy / efficiency / problem-solving summary and new badges](docs/screenshots/release1/09_result_stars_summary.webp) |
+| ![Decoherence Control Room: free evolution, Hahn echo and CPMG against hold time](docs/screenshots/release1/11_decoherence_control_room.webp) | ![Quantum Meltdown: the diagnosis stage of the final mission](docs/screenshots/release1/10_quantum_meltdown_diagnosis.webp) |
 
-Real captures of the production build ([all screenshots](docs/screenshots/phase5)).
+Real captures of the release 1.0 production build, made by `frontend/e2e/screenshots_release1.cjs` ([all release 1.0 screenshots](docs/screenshots/release1/), earlier ones in [`docs/screenshots/phase5`](docs/screenshots/phase5)).
 
 ## What makes QTA6 different
 
