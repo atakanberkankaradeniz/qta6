@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-28T22:24:38.738Z",
+ "generated": "2026-11-29T11:04:03.319Z",
  "tool": "axe-core 4.14.1",
  "report": [
   {
@@ -33,7 +33,7 @@
     },
     {
      "id": "color-contrast",
-     "nodes": 11
+     "nodes": 12
     }
    ]
   },
@@ -93,7 +93,7 @@
    "incomplete": [
     {
      "id": "color-contrast",
-     "nodes": 11
+     "nodes": 12
     }
    ]
   },
@@ -109,7 +109,7 @@
     },
     {
      "id": "color-contrast",
-     "nodes": 21
+     "nodes": 23
     }
    ]
   },
@@ -165,7 +165,7 @@
    "viewport": "1280x720",
    "screen": "N1 stage 1",
    "violations": [],
-   "passes": 41,
+   "passes": 44,
    "incomplete": [
     {
      "id": "aria-prohibited-attr",
@@ -173,7 +173,7 @@
     },
     {
      "id": "color-contrast",
-     "nodes": 67
+     "nodes": 61
     }
    ]
   },
@@ -188,21 +188,21 @@
    "viewport": "1280x720",
    "screen": "settings",
    "violations": [],
-   "passes": 37,
+   "passes": 44,
    "incomplete": []
   },
   {
    "viewport": "1280x720",
    "screen": "credits",
    "violations": [],
-   "passes": 45,
+   "passes": 37,
    "incomplete": []
   },
   {
    "viewport": "1280x720",
    "screen": "sandbox",
    "violations": [],
-   "passes": 37,
+   "passes": 44,
    "incomplete": []
   },
   {
@@ -319,7 +319,7 @@
     },
     {
      "id": "color-contrast",
-     "nodes": 22
+     "nodes": 24
     }
    ]
   },
@@ -375,7 +375,7 @@
    "viewport": "390x844",
    "screen": "N1 stage 1",
    "violations": [],
-   "passes": 42,
+   "passes": 45,
    "incomplete": [
     {
      "id": "aria-prohibited-attr",
@@ -383,7 +383,7 @@
     },
     {
      "id": "color-contrast",
-     "nodes": 59
+     "nodes": 57
     }
    ]
   },
@@ -391,14 +391,19 @@
    "viewport": "390x844",
    "screen": "codex",
    "violations": [],
-   "passes": 37,
-   "incomplete": []
+   "passes": 43,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 132
+    }
+   ]
   },
   {
    "viewport": "390x844",
    "screen": "settings",
    "violations": [],
-   "passes": 37,
+   "passes": 44,
    "incomplete": []
   },
   {

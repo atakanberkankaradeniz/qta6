@@ -17,7 +17,7 @@
     - button "Crisis mode"
     - button "Sandbox"
     - button "Settings"
-  - status: 36 / 36 missions completed
+  - status: 37 / 37 missions completed
   - navigation "More":
     - button "Quantum Codex"
     - button "Research and benchmarks"

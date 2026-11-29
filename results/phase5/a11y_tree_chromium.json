@@ -127,9 +127,9 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 1,
-   "controls": 47,
-   "controlsUnder44px": 35,
+   "liveRegions": 2,
+   "controls": 52,
+   "controlsUnder44px": 39,
    "smallExamples": [
     "a \"Skip to content\" 144x40",
     "button \"QTA6 — main menu\" 75x36",
@@ -176,7 +176,7 @@
    "smallExamples": [],
    "pageOverflow": 0,
    "focus": {
-    "tag": "button",
+    "tag": "a",
     "outlineWidth": 3,
     "outlineStyle": "solid"
    }
@@ -261,10 +261,11 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 1,
-   "controls": 47,
-   "controlsUnder44px": 2,
+   "liveRegions": 2,
+   "controls": 52,
+   "controlsUnder44px": 3,
    "smallExamples": [
+    "input \"Link\" 128x40",
     "input \"Always skip the intro\" 24x24",
     "input \"Challenge mode: show a t\" 14x24"
    ],
@@ -390,10 +391,11 @@
    "unnamedControls": 0,
    "duplicateIds": 0,
    "dialogsUnnamed": 0,
-   "liveRegions": 1,
-   "controls": 47,
-   "controlsUnder44px": 2,
+   "liveRegions": 2,
+   "controls": 52,
+   "controlsUnder44px": 3,
    "smallExamples": [
+    "input \"Link\" 128x43",
     "input \"Always skip the intro\" 24x24",
     "input \"Challenge mode: show a t\" 13x24"
    ],

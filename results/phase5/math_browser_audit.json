@@ -1,9 +1,9 @@
 {
- "browser": "webkit",
- "version": "26.6",
+ "browser": "chromium",
+ "version": "153.0.8010.12",
  "totals": {
   "screens": 66,
-  "katex": 210,
+  "katex": 339,
   "errors": 0,
   "raw": 0,
   "overflow": 0,
@@ -17,8 +17,8 @@
   {
    "viewport": "desktop",
    "label": "codex: concepts",
-   "katex": 0,
-   "mathml": 0,
+   "katex": 43,
+   "mathml": 43,
    "errors": 0,
    "rawHits": [],
    "htmlHidden": true,
@@ -281,13 +281,13 @@
   {
    "viewport": "phone",
    "label": "codex: concepts",
-   "katex": 0,
-   "mathml": 0,
+   "katex": 43,
+   "mathml": 43,
    "errors": 0,
    "rawHits": [],
    "htmlHidden": true,
    "pageOverflow": 0,
-   "wideDisplayEquations": 0,
+   "wideDisplayEquations": 6,
    "wideWithoutScroll": 0
   },
   {
@@ -545,13 +545,13 @@
   {
    "viewport": "phone-large-text",
    "label": "codex: concepts",
-   "katex": 0,
-   "mathml": 0,
+   "katex": 43,
+   "mathml": 43,
    "errors": 0,
    "rawHits": [],
    "htmlHidden": true,
    "pageOverflow": 0,
-   "wideDisplayEquations": 0,
+   "wideDisplayEquations": 9,
    "wideWithoutScroll": 0
   },
   {
