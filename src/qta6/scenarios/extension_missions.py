@@ -338,4 +338,7 @@ def build_choice_mission(m: dict, size: dict):
     if cfg["experiment"] == "decoherence":
         from .decoherence import build_decoherence
         return build_decoherence(m, cfg, size)
+    if cfg["experiment"] == "correlated_pair":
+        from .correlated_pair import build_correlated_pair
+        return build_correlated_pair(m, cfg, size)
     return CHOICE_BUILDERS[cfg["experiment"]](m, cfg, size)

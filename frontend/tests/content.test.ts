@@ -6,8 +6,8 @@ import { CAST, DISTRICT_ART, ENDINGS, MISSION_NARRATIVE, N1_STAGES, WORLD } from
 const data = JSON.parse(readFileSync(resolve(process.cwd(), "public/data/campaign.json"), "utf8"));
 
 describe("narrative content", () => {
-  it("every one of the 36 missions has a scenario, briefing, hint, success and failure line from a known speaker", () => {
-    expect(data.missions).toHaveLength(36);
+  it("every one of the 37 missions has a scenario, briefing, hint, success and failure line from a known speaker", () => {
+    expect(data.missions).toHaveLength(37);
     for (const m of data.missions) {
       const n = MISSION_NARRATIVE[m.id];
       expect(n, `narrative for ${m.id}`).toBeTruthy();

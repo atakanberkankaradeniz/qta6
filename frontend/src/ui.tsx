@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import type { TrackId } from "./audio/synth";
 import { introSeen, markIntroSeen, useSettings } from "./settings";
+import { lessonFromLocation } from "./lessonLink";
 
 export type Overlay = "codex" | "sandbox" | "settings" | "credits" | "crisis" | null;
 interface UiCtx { previewTrack: TrackId | null; setPreviewTrack: (t: TrackId | null) => void; overlay: Overlay; overlayTab: string | null; open: (o: Exclude<Overlay, null>, tab?: string) => void; close: () => void; introActive: boolean; playIntro: () => void; finishIntro: () => void }
@@ -10,7 +11,7 @@ export const useUi = (): UiCtx => { const c = useContext(Ctx); if (!c) throw new
 export function UiProvider({ children, skipIntro = false }: { children: ReactNode; skipIntro?: boolean }) {
   const { settings, advanceMusic } = useSettings();
   // The intro plays once per browser session (and never when the player chose to skip it); it can be replayed from Settings.
-  const [introActive, setIntro] = useState<boolean>(() => !skipIntro && settings.introAuto !== "skip" && !introSeen());
+  const [introActive, setIntro] = useState<boolean>(() => !skipIntro && settings.introAuto !== "skip" && !introSeen() && !lessonFromLocation()); // a lesson link goes straight to its mission
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [overlayTab, setTab] = useState<string | null>(null);
   const [previewTrack, setPreviewTrack] = useState<TrackId | null>(null); // Settings -> Sound test: overrides the screen's own track while a preview runs

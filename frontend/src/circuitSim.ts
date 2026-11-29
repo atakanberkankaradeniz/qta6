@@ -15,7 +15,12 @@ const mul = (a: C, b: C): C => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * 
 const add = (a: C, b: C): C => [a[0] + b[0], a[1] + b[1]];
 
 export function simulate(gates: Gate[], n = 2): C[] {
-  let psi: C[] = Array.from({ length: 1 << n }, (_, i) => (i === 0 ? [1, 0] : [0, 0]));
+  return apply(Array.from({ length: 1 << n }, (_, i) => (i === 0 ? [1, 0] : [0, 0])), gates);
+}
+
+/** Apply gates to a given state. */
+export function apply(start: C[], gates: Gate[]): C[] {
+  let psi = start;
   for (const g of gates) {
     if (g[0] === "cx") {
       const [, c, t] = g;
@@ -46,3 +51,11 @@ export function fidelity(psi: C[], target: C[]): number {
   for (let k = 0; k < psi.length; k++) { re += target[k][0] * psi[k][0] + target[k][1] * psi[k][1]; im += target[k][0] * psi[k][1] - target[k][1] * psi[k][0]; }
   return re * re + im * im;
 }
+
+// ---- measurement layer (not part of the prepared circuit and never counted as a gate) ----
+export type Basis = "zz" | "xx";
+/** Outcome probabilities when both qubits are measured in the Z basis ("zz") or the X basis ("xx": H on both qubits, then Z readout).
+ *  Index = b0 + 2 b1 as for the amplitudes; for "xx" bit 0 means the + outcome. */
+export const basisProbabilities = (psi: C[], basis: Basis): number[] => probabilities(basis === "xx" ? apply(psi, [["h", 0], ["h", 1]]) : psi);
+/** <ZZ> or <XX>: P(even parity) - P(odd parity) of the two outcome bits. */
+export const parity = (p: number[]): number => p[0] - p[1] - p[2] + p[3];

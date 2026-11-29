@@ -48,16 +48,11 @@ The minutes below are **scheduling targets, not observed results**. They do not 
 * Planned minutes may be redistributed within the 27-minute budget if a participant is fast; never extend a task to obtain a "success".
 
 ### The single-instance C5 probe
-C5 is **not** part of the six-mission Quick Demo; it is an additional probe in the campaign. To reach it with existing tooling:
-1. Right after the Quick Demo task C3 (order 5 in the plan), the facilitator returns to the main menu (**← Menu** in the demo hub), opens the browser console on the game page and seeds a campaign save that unlocks C5 (C5 requires C3; `attempts: 0` keeps the original scenario):
-   ```js
-   localStorage.setItem("qta6.save", JSON.stringify({ schema: "qta6.save/2", failures: {}, difficulty: "beginner", tutorial_done: true,
-     completed: { C3: { best_score: 60, attempts: 0 } } })); location.reload();
-   ```
-   (This is the game's own save format; the game validates it on load. The Quick Demo progress is stored separately and is not touched.)
-2. Main menu → **Continue** → **Quantum Core** → **C5 · The Logical Trap** → **Begin mission**. The participant plays **instance 1 only**: one correction, one submission. The probe ends after the first submission and its feedback (or when the 2-minute budget expires).
-3. Back to the demo: **Exit** the mission → **← Menu** → **Quick Demo** → step 5 (C6). The Quick Demo remembers its own progress.
-4. **Reset** after the session: Main menu → **New campaign** (or simply close the private window). This clears the seeded campaign save.
+C5 is **not** part of the six-mission Quick Demo; it is an additional probe. It is opened with a **lesson link**, so no console and no seeded save are needed:
+1. **Before the session** (once): on the game page open **Settings → Lesson link**, choose **C5 · The Logical Trap**, scenario **original scenario** (or a verified variant, if the study uses one) and **Start on: syndrome 1**, then **Copy link**. The link looks like `…/?lesson=C5` (a variant or a second syndrome adds `&variant=N` / `&sample=2`). Every participant gets the same link, so everyone starts on the same syndrome.
+2. Right after the Quick Demo task C3 (order 5 in the plan), open the link **in a new tab** of the participant's browser. It goes straight to the C5 briefing (no opening sequence, no campaign needed; C5 is open even if the campaign was never started) → **Begin mission**. The participant plays **the linked syndrome only**: one correction, one submission. The probe ends after the first submission and its feedback (or when the 2-minute budget expires). Two participants may try different corrections on the same syndrome.
+3. Close the lesson tab and go back to the Quick Demo tab: step 5 (C6). The Quick Demo remembers its own progress.
+4. Nothing to reset: lesson progress lives only in that tab (sessionStorage) and the campaign save and Quick Demo progress are not changed. Closing the tab or the private window discards it.
 
 If the facilitator has to run the probe at another point (for example after N1), record the actual order in the C5 row's `notes`.
 

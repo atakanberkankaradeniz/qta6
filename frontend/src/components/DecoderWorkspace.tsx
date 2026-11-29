@@ -95,13 +95,13 @@ export function layoutInstance(inst: Json, ui: Json): Layout {
 }
 
 export function DecoderWorkspace() {
-  const { mission, submitCorrection, last, state, solved } = useGame();
+  const { mission, submitCorrection, last, state, solved, startSample } = useGame();
   const { sfx } = useSettings();
   const ui = mission!.ui as Json;
   const insts: Json[] = ui.instances;
   const model = ui.model as Json | undefined;
   const mode = ui.mode as string;
-  const [ix, setIx] = useState(0);
+  const [ix, setIx] = useState(() => Math.min(startSample ?? 0, insts.length - 1)); // a lesson link can open on a chosen syndrome
   const inst = insts[ix];
   const [chosen, setChosen] = useState<number[]>([]);
   const [stack, setStack] = useState<number[]>([]);
@@ -176,7 +176,7 @@ export function DecoderWorkspace() {
               {Object.entries(lay.node).map(([k, p]) => {
                 const id = Number(k), fired = events.has(id), left = fired && residual.has(id), cleared = fired && !residual.has(id) && chosen.length > 0;
                 return (
-                  <g key={k} style={{ pointerEvents: "none" }} aria-hidden="true">
+                  <g key={k} style={{ pointerEvents: "none" }} aria-hidden="true" data-node={k} data-alarm={fired ? "1" : "0"}>
                     {fired && <circle cx={p.x} cy={p.y} r={19} fill="none" stroke={cleared ? "#3DE0A5" : "#FF2D95"} strokeWidth={2.5} className={cleared ? "" : "pulse-dot"} strokeDasharray={cleared ? "0" : "4 3"} />}
                     <rect x={p.x - 12} y={p.y - 12} width={24} height={24} rx={5} fill={left || (fired && !cleared) ? "#FF2D95" : cleared ? "#0f3a30" : "#141a38"} stroke={fired ? (cleared ? "#3DE0A5" : "#FF2D95") : "#6b7399"} strokeWidth={1.5} />
                     <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize={11} fontWeight={700} fill={left || (fired && !cleared) ? "#12081f" : "#F1F5F9"}>{fired ? (cleared ? "✓" : "!") : lay.plaquettes.length ? k : lay.stab[id]}</text>

@@ -65,6 +65,7 @@ MISSION_NOISE: dict[str, dict] = {
     "coherent_x": {"category": "analytically derived", "description": r"A fixed coherent over-rotation $e^{-i\theta X/2}$ ($\theta=0.06$ rad) after every layer of a single qubit; exact density matrices."},
     "pec_toy": {"category": "synthetic", "description": "Single-qubit depolarizing noise (4% per Hadamard layer), Pauli-frame simulation with a known noise model."},
     "decoherence_demo": {"category": "synthetic", "description": r"One qubit with $T_1=T_2=100\,\mu$s and a quasi-static Gaussian frequency offset (0.25 rad/$\mu$s rms); pi pulses with 0.2% depolarizing error."},
+    "correlated_pair": {"category": "synthetic", "description": r"Distance-3 code, X errors only: data qubits 8 and 15 flip with $p=5\%$ each (independently on one device, always together on the other); every other data qubit with 1%."},
     "mixed": {"category": "synthetic", "description": "Gate-dominated profile for the circuit, same for the lab, circuit-level depolarizing for the memory."},
 }
 
@@ -829,7 +830,10 @@ def build_joint_mission(m: dict, size: dict, integrated: bool = False) -> tuple[
 
 
 def build_integrated_mission(m: dict, size: dict) -> tuple[dict, dict, dict]:
-    return build_joint_mission(m, size, integrated=True)
+    from .blind_diagnosis import build_blind_diagnosis
+    ui, rows, ref = build_joint_mission(m, size, integrated=True)
+    ui["blind"], ref["blind_cases"] = build_blind_diagnosis()  # optional Blind Diagnosis stage (three verified incidents)
+    return ui, rows, ref
 
 
 # The three decoding models are NOT scientifically interchangeable; the interface names which one is in play.

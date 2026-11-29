@@ -60,18 +60,20 @@ Tables, figures and negative results: [`docs/benchmark_results.md`](docs/benchma
 
 ## How to play
 
-Press **Quick Demo** for six guided missions, or **Play** for the **36-mission campaign** (6 districts) that ends with the final operation, **Quantum Meltdown**. Each mission states its operation and goal, your resources and the controls; the result appears at once with a short explanation. The default view stays simple; *Scientific details* (baselines, estimator statistics, mathematics) and the *Quantum Codex* hold the advanced material.
+Press **Quick Demo** for six guided missions, or **Play** for the **37-mission campaign** (6 districts) that ends with the final operation, **Quantum Meltdown**. Each mission states its operation and goal, your resources and the controls; the result appears at once with a short explanation. The default view stays simple; *Scientific details* (baselines, estimator statistics, mathematics) and the *Quantum Codex* hold the advanced material.
 
 | mechanic | missions | what you do |
 |---|---|---|
 | Qubit Measurement Challenge | A1–A3 | spend shots, watch the histogram fill, see the measured Bloch-vector component and its uncertainty narrow |
-| Circuit Workshop | A5 | drag H, X, Z, S and CNOT onto two wires to prepare Bell states (exact statevector, checked against Qiskit) |
+| Circuit Workshop | A5 | drag H, X, Z, S and CNOT onto two wires to prepare all four Bell states; read the result in the ZZ or XX basis (exact statevector, checked against Qiskit) |
 | Decoherence Control Room | A6 | hold a qubit against T1/T2 and a slow frequency offset with free evolution, a Hahn echo or CPMG |
 | Error Hunter | A4, C1 | read the parity lamps and flip the faulty qubit |
 | Detection + fault lab | D1–D6, O1, O3 | place sentinels; trace one X/Y/Z error gate by gate and see which sentinel fires and why |
 | Error Mitigation | M1–M8 | split a fixed shot budget between calibration, extrapolation and PEC |
-| Surface Code Defense | C2–C11 | connect defects on the lattice; see the operator your correction leaves behind; compare decoders |
+| Surface Code Defense | C2–C12 | connect defects on the lattice; see the operator your correction leaves behind; compare decoders; find the chip whose neighbouring qubits fail together (C12) |
 | Crisis mode | city map | keep three districts running for four rounds on shared, drifting resources |
+| Blind Diagnosis | N1 | optional start of Quantum Meltdown: find the failing subsystem with at most two measurements |
+| Lesson links | Settings | teachers and playtest facilitators copy a link to one mission, verified variant and starting sample; it opens in a temporary session |
 
 **Progression:** 1–3 stars per mission (goal met · efficiency ≥ 80 % of the best passing plan · the best passing plan), Quantum XP and levels, 14 badges, and an end-of-mission summary of scientific accuracy, resource efficiency and problem solving. A plan that misses a goal scores 0 however cheap it was. Restarting a mission deals one of its **verified variants**, so a memorised answer does not carry over. An optional **challenge mode** (Settings) adds a timer and a par time; it never changes a result. Sound is off until you turn it on; any key or tap skips the opening; keyboard, touch and enlarged-text modes are supported.
 

@@ -33,7 +33,7 @@ def test_protocol_operationalizes_the_five_observations_and_forbids_fabrication(
     for needle in ("t_first_meaningful_s", "t_first_execution_s", "strategy_revision_score", "acceptance_fidelity_score", "syndrome_logical_score",
                    "facilitator_help_count", "stop_reason = time_limit", "not_reached", "not_observed", "never** recorded as `F`",
                    "Blank means missing/not observed, never zero", "No fabricated data", "does not establish statistically reliable learning gains",
-                   "27", "instance 1 only", "New campaign"):
+                   "27", "the linked syndrome only", "Settings → Lesson link", "?lesson=C5"):
         assert needle in t, needle
     for score in ("**0**", "**1**", "**2**"):
         assert t.count(score) >= 3

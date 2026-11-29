@@ -27,7 +27,7 @@ def data() -> dict:
 def test_every_mission_has_a_feasible_affordable_winning_strategy(data):
     problems = {m["id"]: mission_issues(m) for m in data["missions"] if mission_issues(m)}
     assert not problems, problems  # regression: M3 once had four successful actions that no wallet could afford
-    assert len(data["missions"]) == 36
+    assert len(data["missions"]) == 37
 
 
 @pytest.mark.parametrize("mission_id", [f"{d}{i}" for d, n in (("A", 4), ("D", 6), ("M", 6), ("C", 8), ("O", 4)) for i in range(1, n + 1)] + ["N1"])
@@ -41,7 +41,7 @@ def test_each_mission_can_be_won_through_the_state_machine(data, mission_id):
 
 def test_whole_campaign_can_be_completed_in_unlock_order(data):
     report = play_campaign(data)
-    assert report["complete"] and len(report["missions"]) == 36
+    assert report["complete"] and len(report["missions"]) == 37
     g = Game(data, report["progress"])
     g.state = State.MISSION_SUCCESS
     g.complete_campaign()

@@ -52,7 +52,7 @@ FIRST MINUTES
   * The opening (four physicist posters, about 11 s) can be skipped at once (any key or tap). Sound is OFF until you turn it on.
   * "Quick Demo" on the title screen is a guided path through six missions of the full campaign (detection,
     mitigation, surface-code correction, a resource decision and the integrated final challenge). It never touches your campaign save.
-  * "Play" starts the full campaign (6 districts, 36 missions, ending with Quantum Meltdown). "Crisis mode" on the map keeps three districts
+  * "Play" starts the full campaign (6 districts, 37 missions, ending with Quantum Meltdown). "Crisis mode" on the map keeps three districts
     running for four rounds on shared, drifting resources. Stars, Quantum XP and badges reward results; Settings has an optional challenge timer.
 
 WHAT IS AND IS NOT IN HERE

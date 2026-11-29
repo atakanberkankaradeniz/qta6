@@ -7,6 +7,7 @@ import { useEffect } from "react";
 import { useSettings } from "../settings";
 import { useGame } from "../store";
 import { useUi } from "../ui";
+import { LessonLinkBuilder } from "../components/LessonLink";
 
 export function SettingsScreen({ onClose }: { onClose: () => void }) {
   const { settings, update, sfx, unlockAudio, reducedMotion, audio } = useSettings();
@@ -53,6 +54,7 @@ export function SettingsScreen({ onClose }: { onClose: () => void }) {
         <div className="ctl"><label htmlFor="set-text">Text size</label>
           <select id="set-text" value={settings.text} onChange={(e) => update({ text: e.target.value as never })}><option value="normal">Normal</option><option value="large">Large</option></select></div>
       </Panel>
+      <LessonLinkBuilder />
       <Panel title="Opening sequence">
         <div className="row"><button onClick={() => { onClose(); playIntro(); }}><Icon name="play" /> Replay opening</button>
           <label className="radio"><input type="checkbox" checked={settings.introAuto === "skip"} onChange={(e) => update({ introAuto: e.target.checked ? "skip" : "ask" })} /> Always skip the intro</label></div>

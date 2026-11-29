@@ -130,7 +130,7 @@ describe("game rules", () => {
 
 describe("campaign data integrity", () => {
   it("every mission has an executed outcome space or instances, provenance and noise labels", () => {
-    expect(data.missions.length).toBe(36);
+    expect(data.missions.length).toBe(37);
     for (const m of data.missions) {
       expect(["synthetic", "literature-inspired", "analytically derived", "hardware-calibrated"]).toContain(m.noise.category);
       expect(m.noise.category).not.toBe("hardware-calibrated");

@@ -82,7 +82,7 @@ describe("Quick Demo in the app", () => {
     localStorage.setItem(DEMO_KEY, JSON.stringify({ schema: "qta6.save/2", failures: {}, difficulty: "beginner", tutorial_done: false, completed: { A2: { best_score: 80, attempts: 1 }, D1: { best_score: 80, attempts: 1 } } }));
     boot();
     expect(screen.queryByRole("button", { name: /Continue/ })).not.toBeInTheDocument();
-    expect(screen.getByText(/0 \/ 36 missions completed/)).toBeInTheDocument();
+    expect(screen.getByText(/0 \/ 37 missions completed/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /^Play$/ }));
     expect(screen.getByRole("region", { name: /Recommended next mission/ })).toHaveTextContent(/A1 · The First Qubit/);
     fireEvent.click(screen.getByRole("tab", { name: /Neon Labs/ }));

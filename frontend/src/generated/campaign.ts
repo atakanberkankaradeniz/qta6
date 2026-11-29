@@ -60,6 +60,7 @@ export type ChoiceUi = {
   table?: Record<string, unknown> | null;
   lattice?: Record<string, unknown> | null;
   ambiguity?: Record<string, unknown> | null;
+  evidence?: Record<string, unknown> | null;
 };
 
 export type CircuitInstance = {
@@ -68,6 +69,7 @@ export type CircuitInstance = {
   label: string;
   target: number[][];
   required?: boolean;
+  max_gates?: number | null;
 };
 
 export type CircuitMission = {
@@ -105,6 +107,7 @@ export type CircuitUi = {
   instances: CircuitInstance[];
   fidelity_goal: number;
   model: string;
+  bases?: string[] | null;
 };
 
 export type Condition = {
@@ -698,6 +701,7 @@ export type PlanUi = {
   payload_gates: ((string | number)[])[];
   n: number;
   correction_rows: Record<string, Record<string, unknown>>;
+  blind?: Record<string, unknown> | null;
 };
 
 export type RepetitionMission = {

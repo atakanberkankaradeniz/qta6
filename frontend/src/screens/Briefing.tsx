@@ -24,7 +24,7 @@ export function Briefing() {
   return (
     <div>
       <div className="row"><button onClick={() => { sfx("back"); go("district_selection"); }}>← {mode === "demo" ? "Demo" : "Map"}</button>
-        <Difficulty d={mission.difficulty} /><span className="chip">{mission.pillar}</span>{mode === "demo" && <span className="chip hot">Quick Demo</span>}</div>
+        <Difficulty d={mission.difficulty} /><span className="chip">{mission.pillar}</span>{mode === "demo" && <span className="chip hot">Quick Demo</span>}{mode === "lesson" && <span className="chip hot">Lesson (progress kept in this tab only)</span>}</div>
       <div className="briefing compact" aria-label="Mission briefing">
         <div className="bg"><DistrictScene id={mission.district} /></div><div className="shade" />
         <div className="content">

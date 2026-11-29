@@ -1,6 +1,6 @@
 import { useMemo, useState, type DragEvent } from "react";
 import { Icon } from "../art";
-import { fidelity, probabilities, simulate, type C, type Gate } from "../circuitSim";
+import { basisProbabilities, fidelity, parity, simulate, type Basis, type C, type Gate } from "../circuitSim";
 import type { Json } from "../engine";
 import { ScientificText } from "../math";
 import { useSettings } from "../settings";
@@ -25,12 +25,14 @@ export function toGates(cells: Cell[][]): Gate[] {
 }
 
 export function CircuitPuzzle() {
-  const { mission, submitCircuit, last, state, solved } = useGame();
+  const { mission, submitCircuit, last, state, solved, startSample } = useGame();
   const { sfx } = useSettings();
   const ui = mission!.ui as Json;
   const insts: Json[] = ui.instances;
-  const [ix, setIx] = useState(0);
+  const [ix, setIx] = useState(() => Math.min(startSample ?? 0, insts.length - 1)); // a lesson link can open on a chosen target
   const inst = insts[ix];
+  const limit: number = inst.max_gates ?? ui.max_gates; // the gate limit belongs to the target
+  const [basis, setBasis] = useState<Basis>("zz"); // measurement layer: changes what is read out, never the prepared circuit
   const empty = () => Array.from({ length: ui.slots }, () => [null, null] as Cell[]);
   const [cells, setCells] = useState<Cell[][]>(empty);
   const [pick, setPick] = useState<string | null>(null);
@@ -47,15 +49,16 @@ export function CircuitPuzzle() {
   const clearCell = (col: number, q: number) => { sfx("undo"); setCells((cs) => cs.map((c, i) => (i !== col ? c : c[q]?.gate === "cx" ? [null, null] : c.map((cell, w) => (w === q ? null : cell))))); };
   const onCell = (col: number, q: number) => { if (!canPlay) return; if (pick) place(col, q, pick); else if (cells[col][q]) clearCell(col, q); };
   const onDrop = (e: DragEvent, col: number, q: number) => { e.preventDefault(); const g = e.dataTransfer.getData("text/gate"); if (g && canPlay) place(col, q, g); };
-  const ket = (i: number) => `|${((i >> 1) & 1)}${i & 1}⟩`;
-  const pTarget = probabilities(target), pNow = probabilities(out ? simulate(out.gates) : preview);
+  const ket = (i: number) => (basis === "zz" ? `|${(i >> 1) & 1}${i & 1}⟩` : `|${(i >> 1) & 1 ? "−" : "+"}${i & 1 ? "−" : "+"}⟩`);
+  const pTarget = basisProbabilities(target, basis), pNow = basisProbabilities(out ? simulate(out.gates) : preview, basis);
+  const op = basis === "zz" ? "⟨ZZ⟩" : "⟨XX⟩";
   const fNow = fidelity(preview, target);
   const pickInstance = (i: number) => { setIx(i); setCells(empty()); setPick(null); };
   return (
     <div className="grid2">
       <div>
         <Panel title={`Circuit Workshop — target ${ix + 1} of ${insts.length}`} accent="purple">
-          <p>Prepare <ScientificText text={inst.label} /> from |00⟩ using at most {ui.max_gates} gates. Drag a gate onto a wire, or select a gate and then a slot. Click a placed gate to remove it.</p>
+          <p>Prepare <ScientificText text={inst.label} /> from |00⟩ using at most {limit} gates. Drag a gate onto a wire, or select a gate and then a slot. Click a placed gate to remove it.</p>
           <div className="palette" role="toolbar" aria-label="Gate palette">
             {(ui.palette as string[]).map((g) => (
               <button key={g} draggable onDragStart={(e) => e.dataTransfer.setData("text/gate", g)} aria-pressed={pick === g} className={`gate-chip ${pick === g ? "on" : ""}`}
@@ -77,7 +80,7 @@ export function CircuitPuzzle() {
               </div>
             ))}
           </div>
-          <p className="small muted">{gates.length} of {ui.max_gates} gates · live preview: overlap with the target {(100 * fNow).toFixed(1)} %</p>
+          <p className="small muted">{gates.length} of {limit} gates · live preview: overlap with the target {(100 * fNow).toFixed(1)} %</p>
           <div className="row">
             <button onClick={() => { setCells(empty()); sfx("undo"); }} disabled={!canPlay || !gates.length}>Clear</button>
             <button className="primary" disabled={!canPlay || !gates.length} onClick={() => submitCircuit(inst.id, gates)}><Icon name="play" /> Run circuit</button>
@@ -86,7 +89,14 @@ export function CircuitPuzzle() {
         </Panel>
       </div>
       <div>
-        <Panel title={out ? "Measurement probabilities of your circuit" : "Target state"} accent="cyan">
+        <Panel title={`${out ? "Measurement probabilities of your circuit" : "Target state"} — ${basis === "zz" ? "Z" : "X"} basis`} accent="cyan">
+          <fieldset className="choice-dim">
+            <legend>Measure both qubits in</legend>
+            <div className="row" role="radiogroup" aria-label="Measurement basis">
+              <label className="radio"><input type="radio" name="basis" checked={basis === "zz"} onChange={() => setBasis("zz")} /> Z basis (reads ZZ)</label>
+              <label className="radio"><input type="radio" name="basis" checked={basis === "xx"} onChange={() => setBasis("xx")} /> X basis (reads XX)</label>
+            </div>
+          </fieldset>
           <svg viewBox="0 0 360 170" width="100%" style={{ maxWidth: 480 }} role="img" aria-label={`Probabilities: ${pNow.map((p, i) => `${ket(i)} ${(100 * p).toFixed(0)}%`).join(", ")}; target ${pTarget.map((p, i) => `${ket(i)} ${(100 * p).toFixed(0)}%`).join(", ")}`}>
             {pNow.map((p, i) => (
               <g key={i}>
@@ -96,9 +106,15 @@ export function CircuitPuzzle() {
                 <text x={58 + i * 82} y={124 - 110 * p} textAnchor="middle" fontSize={11} fill="#F1F5F9">{(100 * p).toFixed(0)}%</text>
               </g>
             ))}
-            <text x={4} y={166} fontSize={10} fill="#B4BBDD">pink: {out ? "your circuit" : "current wiring"} · dashed: target (|q1 q0⟩)</text>
+            <text x={4} y={166} fontSize={10} fill="#B4BBDD">pink: {out ? "your circuit" : "current wiring"} · dashed: target ({basis === "zz" ? "|q1 q0⟩" : "+/− outcomes of q1 q0"})</text>
           </svg>
-          {out && <div className="metrics"><Metric label="fidelity with the target" value={`${(100 * out.fidelity).toFixed(2)} %`} tone={out.success ? "good" : "bad"} /><Metric label="gates used" value={`${out.gates_used} / ${ui.max_gates}`} /></div>}
+          <div className="metrics">
+            <Metric label={`${op} of ${out ? "your circuit" : "the current wiring"}`} value={(parity(pNow) >= 0 ? "+" : "−") + Math.abs(parity(pNow)).toFixed(2)} />
+            <Metric label={`${op} of the target`} value={(parity(pTarget) >= 0 ? "+" : "−") + Math.abs(parity(pTarget)).toFixed(2)} />
+            {out && <Metric label="fidelity with the target" value={`${(100 * out.fidelity).toFixed(2)} %`} tone={out.success ? "good" : "bad"} />}
+            {out && <Metric label="gates used" value={`${out.gates_used} / ${limit}`} />}
+          </div>
+          <p className="small muted">{op} = P(both outcomes equal) − P(outcomes differ). |Φ⁺⟩ and |Φ⁻⟩ give the same histogram in the Z basis; in the X basis |Φ⁺⟩ gives equal outcomes and |Φ⁻⟩ opposite ones. The basis change (H on both qubits before readout) belongs to the measurement and costs no gates.</p>
           <p className="small muted">{ui.model} Probabilities are exact (not sampled); a measurement would show these frequencies on average.</p>
           <Details title="Advanced: amplitudes">
             <table className="tbl"><thead><tr><th>basis state</th><th>your amplitude</th><th>target amplitude</th></tr></thead>

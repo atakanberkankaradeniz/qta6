@@ -8,7 +8,7 @@ import { Details, Metric, Panel, ResultPanel } from "./common";
 import { layoutInstance } from "./DecoderWorkspace";
 
 // Generic workspace for the missions built on the scientific extensions (M7 twirling, M8 PEC, C9 decoder duel, C10 ambiguous syndrome,
-// C11 correlated matching): one radio group per dimension, every combination precomputed by the engine, the model's limits stated up front.
+// C11 correlated matching, C12 correlated pair errors): one radio group per dimension, every combination precomputed by the engine, the model's limits stated up front.
 
 export function fmtMetric(v: unknown, fmt?: string): string {
   if (Array.isArray(v)) return `[${v.map((x) => fmtMetric(x, fmt === "interval" ? "pct3" : fmt)).join(", ")}]`;
@@ -52,6 +52,40 @@ function LatticeChoice({ lattice, pick }: { lattice: Json; pick: string | null }
   );
 }
 
+function DataTable({ t, label }: { t: Json; label: string }) {
+  return (
+    <div className="tbl-wrap" tabIndex={0} role="region" aria-label={`${label} (scrollable)`}><table className="tbl" aria-label={label}>
+      <thead><tr>{t.columns.map((c: string) => <th key={c}>{c}</th>)}</tr></thead>
+      <tbody>{t.rows.map((r: Json[], i: number) => <tr key={i}>{r.map((v, j) => <td key={j} className={t.fmt[j] ? "mono" : undefined}>{t.fmt[j] ? fmtMetric(v, t.fmt[j]) : String(v)}</td>)}</tr>)}</tbody>
+    </table></div>
+  );
+}
+
+/** Syndrome records of several devices: one row per check, one column per round (filled = the check fired), then the statistics. */
+function Evidence({ ev }: { ev: Json }) {
+  const checks: string[] = ev.checks;
+  return (
+    <Panel title={ev.title} accent="cyan">
+      {Object.entries<string[]>(ev.records).map(([dev, rows]) => (
+        <figure key={dev} className="records">
+          <figcaption className="small"><strong>Device {dev}</strong>: first {rows.length} rounds (filled = the check fired)</figcaption>
+          <svg viewBox={`0 0 ${40 + rows.length * 14} ${checks.length * 16 + 4}`} width="100%" style={{ maxWidth: 420 }} role="img"
+            aria-label={`Device ${dev}: ${checks.map((c, i) => `${c} fired in ${rows.filter((r) => r[i] === "1").length} of ${rows.length} rounds`).join("; ")}`}>
+            {checks.map((c, i) => (
+              <g key={c}>
+                <text x={0} y={i * 16 + 13} fontSize={11} fill="#F1F5F9" fontFamily="JetBrains Mono, monospace">{c}</text>
+                {rows.map((r, k) => <circle key={k} cx={46 + k * 14} cy={i * 16 + 9} r={4.5} fill={r[i] === "1" ? "#FF2D95" : "none"} stroke={r[i] === "1" ? "#FF2D95" : "#3A4488"} />)}
+              </g>
+            ))}
+          </svg>
+        </figure>
+      ))}
+      <p className="small muted">Checks and the data qubits they compare: {Object.entries<number[]>(ev.check_qubits).map(([c, qs]) => `${c}: ${qs.join(", ")}`).join(" · ")}.</p>
+      <DataTable t={ev} label="Syndrome statistics per device" />
+    </Panel>
+  );
+}
+
 export function ChoiceWorkspace() {
   const { mission, run, last, history, state, wallet } = useGame();
   const ui = mission!.ui as Json;
@@ -69,6 +103,7 @@ export function ChoiceWorkspace() {
         <Panel title="Your decision" accent="purple">
           <p><ScientificText text={ui.question} /></p>
           {ui.lattice && <LatticeChoice lattice={ui.lattice} pick={sel.decision ?? null} />}
+          {ui.evidence && <Evidence ev={ui.evidence} />}
           {dims.map(([k, opts]) => (
             <fieldset key={k} className="choice-dim">
               <legend>{ui.dim_labels?.[k] ?? k}</legend>
@@ -102,6 +137,7 @@ export function ChoiceWorkspace() {
         {out ? (
           <Panel title="Outcome" accent="cyan">
             <div className="metrics">{(out.metrics as Json[]).map((x) => <Metric key={x.label} label={x.label} value={fmtMetric(x.value, x.fmt)} />)}</div>
+            {out.comparison && <><h4>Both decoders on both devices (same error samples)</h4><DataTable t={out.comparison} label="Decoder comparison" /></>}
             {amb && (
               <Details title="Why: every error behind these alarms, by logical class" open>
                 <p className="small">Exact posterior: class of correction A {fmtMetric(amb.posterior[String(amb.lightest_class)], "pct")}, the other class {fmtMetric(amb.posterior[String(1 - amb.lightest_class)], "pct")}.</p>

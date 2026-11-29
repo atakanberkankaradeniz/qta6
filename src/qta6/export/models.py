@@ -269,6 +269,7 @@ class PlanUi(Strict):
     payload_gates: list[list[str | int]]
     n: int
     correction_rows: dict[str, dict[str, Any]]
+    blind: dict[str, Any] | None = None
 
 
 class CircuitInstance(Strict):
@@ -277,6 +278,7 @@ class CircuitInstance(Strict):
     label: str
     target: list[list[float]]
     required: StrictBool = True
+    max_gates: int | None = None
 
 
 class CircuitUi(Strict):
@@ -287,6 +289,7 @@ class CircuitUi(Strict):
     instances: list[CircuitInstance]
     fidelity_goal: float
     model: str
+    bases: list[str] | None = None
 
 
 class ChoiceOption(Strict):
@@ -303,6 +306,7 @@ class ChoiceUi(Strict):
     table: dict[str, Any] | None = None
     lattice: dict[str, Any] | None = None
     ambiguity: dict[str, Any] | None = None
+    evidence: dict[str, Any] | None = None
 
 
 # ------------------------------------------------------------------------------------------------ missions

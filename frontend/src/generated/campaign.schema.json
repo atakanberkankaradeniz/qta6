@@ -374,6 +374,19 @@
      "title": "Dims",
      "type": "object"
     },
+    "evidence": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Evidence"
+    },
     "lattice": {
      "anyOf": [
       {
@@ -428,6 +441,18 @@
     "label": {
      "title": "Label",
      "type": "string"
+    },
+    "max_gates": {
+     "anyOf": [
+      {
+       "type": "integer"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Max Gates"
     },
     "required": {
      "default": true,
@@ -626,6 +651,21 @@
   "CircuitUi": {
    "additionalProperties": false,
    "properties": {
+    "bases": {
+     "anyOf": [
+      {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Bases"
+    },
     "fidelity_goal": {
      "title": "Fidelity Goal",
      "type": "number"
@@ -4490,6 +4530,19 @@
   "PlanUi": {
    "additionalProperties": false,
    "properties": {
+    "blind": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Blind"
+    },
     "caps": {
      "additionalProperties": {
       "anyOf": [
