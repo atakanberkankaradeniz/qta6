@@ -14,7 +14,7 @@ Form: <https://docs.google.com/forms/d/e/1FAIpQLSdvtExSVxlkk_BC-Bdo_ZRzVP6OnC9hN
 | 1 | Which track are you entering? | yes | **Beyond** |
 | 2 | Team name | yes | **Team input required** — the name the team registered with |
 | 3 | Team leader name | yes | **Team input required** — the leader's real name |
-| 4 | Public project repository URL | yes | `https://github.com/mnoxu/qta6` |
+| 4 | Public project repository URL | yes | `https://github.com/atakanberkankaradeniz/qta6-fall-fest-2026` |
 | 5 | Demo or working notebook URL | yes | see §2 — one link, decided by a rule that needs nothing but a browser |
 
 Nothing about the team (name, leader, e-mail, members, contributions) was invented in this repository.
